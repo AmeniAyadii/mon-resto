@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mon-resto — commandez en ligne</title>
+  <meta name="description" content="Commandez vos plats préférés en ligne : livraison ou retrait.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍽️%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/premium.css">
+</head>
+<body>
+  <a class="skip" href="#view">Aller au contenu</a>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="mon-resto, accueil">mon<span>-</span>resto</a>
+    <nav id="nav" aria-label="Navigation principale"></nav>
+    <div class="actions">
+      <button class="icon-btn" data-act="theme" aria-label="Changer de thème" title="Thème clair / sombre">◐</button>
+      <a class="cart-link" href="#/cart" aria-label="Panier"><span aria-hidden="true">🧾</span><b id="cart-count" hidden>0</b></a>
+      <div id="account"></div>
+    </div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="footer"><div><b>mon-resto</b><p>Cuisine maison, livrée ou à emporter.</p></div>
+    <div><b>Horaires</b><p>Tous les jours · 11h – 23h</p></div><div><b>Contact</b><p>12 rue des Jasmins, Tunis<br>+216 20 000 000</p></div></footer>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <dialog id="dialog"></dialog>
+  <script src="/js/app.js"></script>
+</body>
+</html>
