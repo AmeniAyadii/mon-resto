@@ -1,6 +1,7 @@
 const { db } = require('./db');
 const cfg = require('./config');
 const { HttpError } = require('./util');
+const stock = require('./stock');
 
 /** Calcule la remise d'un code promo ; lève une erreur 400 si le code est inutilisable. */
 function checkPromo(code, subtotal) {
@@ -43,6 +44,10 @@ function cartLines(userId) {
 /** Vue complète du panier (lignes + totaux + promo). Un code devenu invalide est retiré. */
 function cartView(userId, orderType = 'pickup') {
   const lines = cartLines(userId);
+  const needs = stock.requirements(lines);
+  const insufficiencies = [...stock.checkAvailability(needs), ...stock.missingMenus(lines)].map((n) => ({
+    item_id: n.item_id, name: n.name, needed: n.needed, available: n.available, reason: n.reason,
+  }));
   const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
   const cart = db.prepare('SELECT promo_code FROM carts WHERE user_id = ?').get(userId);
   let promo = null;
@@ -53,6 +58,8 @@ function cartView(userId, orderType = 'pickup') {
   }
   return {
     lines,
+    stock_sufficient: insufficiencies.length === 0,
+    stock_insufficiencies: insufficiencies,
     count: lines.reduce((s, l) => s + l.qty, 0),
     promo_code: promo ? promo.code : null,
     promo_error,

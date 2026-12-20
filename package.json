@@ -6,9 +6,21 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test test/*.test.js"
+    "simulate:ai-orders": "node scripts/simulate-ai-orders.js",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "node test/e2e/run-isolated.js",
+    "test:e2e:all": "node test/e2e/run-campaign.js"
   },
-  "engines": { "node": ">=22.13" },
-  "dependencies": { "express": "^4.21.2" },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-sql-parser": "^5.4.0",
+    "openai": "^7.72.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
   "license": "MIT"
 }

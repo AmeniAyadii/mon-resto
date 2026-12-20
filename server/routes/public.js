@@ -2,8 +2,9 @@ const router = require('express').Router();
 const { db } = require('../lib/db');
 const cfg = require('../lib/config');
 const { HttpError, bad, notFound, reqString } = require('../lib/util');
+const stock = require('../lib/stock');
 const {
-  hashPassword, verifyPassword, sign, checkLoginRate, clearLoginRate, publicUser,
+  hashPassword, verifyPassword, sign, checkLoginRate, clearLoginRate, publicUser, requireAuth,
 } = require('../lib/auth');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -42,6 +43,9 @@ router.post('/auth/login', (req, res) => {
   res.json({ token: sign({ sub: user.id }), user: publicUser(user) });
 });
 
+// Session identity is shared by both spaces; customer data remains role-guarded.
+router.get('/auth/session', requireAuth, (req, res) => res.json(publicUser(req.user)));
+
 // ---------- Catalogue ----------
 router.get('/categories', (_req, res) => {
   res.json(db.prepare(`
@@ -60,17 +64,25 @@ router.get('/items', (req, res) => {
   }
   if (req.query.vegetarian === '1') where.push('i.vegetarian = 1');
   const rows = db.prepare(`
-    SELECT i.*, c.name AS category_name FROM items i JOIN categories c ON c.id = i.category_id
+    SELECT i.*, c.name AS category_name, s.quantity AS stock_quantity, s.reserved AS stock_reserved,
+           s.quantity-s.reserved AS stock_available, s.low_stock_threshold
+    FROM items i JOIN categories c ON c.id = i.category_id LEFT JOIN stock s ON s.item_id=i.id
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
     ORDER BY c.position, i.id`).all(...params);
-  res.json(rows.map((r) => ({ ...r, available: !!r.available, vegetarian: !!r.vegetarian, spicy: !!r.spicy })));
+  res.json(rows.map((r) => {
+    const status = stock.itemStatus(r.id);
+    return { ...r, manually_available: !!r.available, available: status?.available_for_sale || false,
+      stock_status: status?.stock_status || 'out', vegetarian: !!r.vegetarian, spicy: !!r.spicy };
+  }));
 });
 
 router.get('/items/:id', (req, res) => {
-  const r = db.prepare('SELECT i.*, c.name AS category_name FROM items i JOIN categories c ON c.id = i.category_id WHERE i.id = ?')
+  const r = db.prepare('SELECT i.*, c.name AS category_name, s.quantity AS stock_quantity, s.reserved AS stock_reserved, s.quantity-s.reserved AS stock_available, s.low_stock_threshold FROM items i JOIN categories c ON c.id = i.category_id LEFT JOIN stock s ON s.item_id=i.id WHERE i.id = ?')
     .get(Number(req.params.id));
   if (!r) throw notFound('Article introuvable');
-  res.json({ ...r, available: !!r.available, vegetarian: !!r.vegetarian, spicy: !!r.spicy });
+  const status = stock.itemStatus(r.id);
+  res.json({ ...r, manually_available: !!r.available, available: status?.available_for_sale || false,
+    stock_status: status?.stock_status || 'out', vegetarian: !!r.vegetarian, spicy: !!r.spicy });
 });
 
 function menusWithItems(onlyActive) {
@@ -78,10 +90,12 @@ function menusWithItems(onlyActive) {
   const rows = db.prepare(`
     SELECT mi.menu_id, mi.qty, i.id AS item_id, i.name, i.emoji
     FROM menu_items mi JOIN items i ON i.id = mi.item_id ORDER BY i.id`).all();
-  return menus.map((m) => ({
-    ...m, active: !!m.active,
-    items: rows.filter((r) => r.menu_id === m.id).map(({ item_id, name, emoji, qty }) => ({ item_id, name, emoji, qty })),
-  }));
+  return menus.map((m) => {
+    const status = stock.menuStatus(m.id);
+    return { ...m, active: !!m.active, available: status?.available_for_sale || false,
+      stock_status: status?.stock_status || 'out', stock_shortages: status?.stock_shortages || [],
+      items: rows.filter((r) => r.menu_id === m.id).map(({ item_id, name, emoji, qty }) => ({ item_id, name, emoji, qty })) };
+  });
 }
 router.get('/menus', (_req, res) => res.json(menusWithItems(true)));
 

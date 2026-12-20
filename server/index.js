@@ -1,11 +1,22 @@
 const path = require('path');
+if (require.main === module && typeof process.loadEnvFile === 'function') {
+  try { process.loadEnvFile(path.join(__dirname, '..', '.env')); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+}
 const express = require('express');
 const { HttpError } = require('./lib/util');
 const { seed } = require('./lib/seed');
 const cfg = require('./lib/config');
 
-function createApp() {
-  seed();
+function createApp({ seedDatabase = true } = {}) {
+  if (seedDatabase === false) {
+    if (process.env.E2E_BOOT_ONLY !== '1' || process.env.E2E_ALLOW_TEMP_MIGRATIONS !== '1'
+        || process.env.E2E_SEED_DISABLED !== '1') {
+      throw new Error('Skipping the application seed is only allowed in guarded E2E boot-only mode.');
+    }
+  } else {
+    seed();
+  }
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);

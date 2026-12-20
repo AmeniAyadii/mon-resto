@@ -2,10 +2,13 @@ const router = require('express').Router();
 const { db, tx } = require('../lib/db');
 const cfg = require('../lib/config');
 const { HttpError, bad, notFound, reqString, optString, reqInt } = require('../lib/util');
-const { requireAuth, hashPassword, verifyPassword, publicUser } = require('../lib/auth');
+const { requireAuth, requireCustomer, hashPassword, verifyPassword, publicUser } = require('../lib/auth');
 const { checkPromo, cartView, cartLines, computeTotals } = require('../lib/cart');
+const stock = require('../lib/stock');
+const orderHistory = require('../lib/orderHistory');
+const orderService = require('../lib/orderService');
 
-router.use(requireAuth);
+router.use(['/me', '/favorites', '/cart', '/orders'], requireAuth, requireCustomer);
 
 // ================= Profil =================
 router.get('/me', (req, res) => res.json(publicUser(req.user)));
@@ -51,25 +54,32 @@ const orderTypeOf = (v) => (v === 'delivery' ? 'delivery' : 'pickup');
 router.get('/cart', (req, res) => res.json(cartView(req.user.id, orderTypeOf(req.query.type))));
 
 router.post('/cart/lines', (req, res) => {
-  const qty = req.body.qty == null ? 1 : reqInt(req.body.qty, 'La quantité', { min: 1, max: 50 });
-  const { item_id, menu_id } = req.body;
+  const body = req.body || {};
+  const qty = body.qty == null ? 1 : reqInt(body.qty, 'Quantité', { min: 1, max: 50 });
+  const { item_id, menu_id } = body;
   if ((item_id == null) === (menu_id == null)) throw bad('Indiquez un article ou un menu');
   const isItem = item_id != null;
+  const targetId = reqInt(isItem ? item_id : menu_id, isItem ? 'Article' : 'Menu', { min: 1 });
   const target = isItem
-    ? db.prepare('SELECT id, available AS ok FROM items WHERE id = ?').get(Number(item_id))
-    : db.prepare('SELECT id, active AS ok FROM menus WHERE id = ?').get(Number(menu_id));
+    ? db.prepare('SELECT id, available AS ok FROM items WHERE id = ?').get(targetId)
+    : db.prepare('SELECT id, active AS ok FROM menus WHERE id = ?').get(targetId);
   if (!target) throw notFound(isItem ? 'Article introuvable' : 'Menu introuvable');
   if (!target.ok) throw new HttpError(409, 'Cet élément n\'est plus disponible');
 
-  const existing = isItem
-    ? db.prepare('SELECT id, qty FROM cart_lines WHERE user_id = ? AND item_id = ?').get(req.user.id, target.id)
-    : db.prepare('SELECT id, qty FROM cart_lines WHERE user_id = ? AND menu_id = ?').get(req.user.id, target.id);
-  if (existing) {
-    db.prepare('UPDATE cart_lines SET qty = ? WHERE id = ?').run(Math.min(existing.qty + qty, 50), existing.id);
-  } else {
-    db.prepare('INSERT INTO cart_lines (user_id,item_id,menu_id,qty) VALUES (?,?,?,?)')
+  tx(() => {
+    const existing = isItem
+      ? db.prepare('SELECT id, qty FROM cart_lines WHERE user_id = ? AND item_id = ?').get(req.user.id, target.id)
+      : db.prepare('SELECT id, qty FROM cart_lines WHERE user_id = ? AND menu_id = ?').get(req.user.id, target.id);
+    if (existing) db.prepare('UPDATE cart_lines SET qty = ? WHERE id = ?').run(Math.min(existing.qty + qty, 50), existing.id);
+    else db.prepare('INSERT INTO cart_lines (user_id,item_id,menu_id,qty) VALUES (?,?,?,?)')
       .run(req.user.id, isItem ? target.id : null, isItem ? null : target.id, qty);
-  }
+    const currentLines = cartLines(req.user.id);
+    const missing = stock.missingMenus(currentLines);
+    if (missing.length) throw new HttpError(409, `${missing[0].name} est indisponible : sa composition est incomplète`);
+    const needs = stock.requirements(currentLines);
+    const shortages = stock.checkAvailability(needs);
+    if (shortages.length) throw new HttpError(409, `Stock indisponible : ${shortages.map((x) => x.name).join(', ')}`);
+  });
   res.status(201).json(cartView(req.user.id, orderTypeOf(req.query.type)));
 });
 
@@ -109,93 +119,32 @@ router.delete('/cart/promo', (req, res) => {
   res.json(cartView(req.user.id, orderTypeOf(req.query.type)));
 });
 
-// ================= Paiement (simulé) =================
-function luhn(num) {
-  let sum = 0;
-  [...num].reverse().forEach((ch, i) => {
-    let d = Number(ch);
-    if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
-    sum += d;
-  });
-  return sum % 10 === 0;
-}
-
-/** Valide la carte et simule l'autorisation. Aucune donnée de carte n'est conservée sauf les 4 derniers chiffres. */
-function chargeCard(card) {
-  if (!card || typeof card !== 'object') throw bad('Les informations de carte sont requises');
-  const number = String(card.number || '').replace(/[\s-]/g, '');
-  if (!/^\d{13,19}$/.test(number) || !luhn(number)) throw bad('Numéro de carte invalide');
-  const m = /^(\d{2})\s*\/\s*(\d{2})$/.exec(String(card.expiry || ''));
-  if (!m || Number(m[1]) < 1 || Number(m[1]) > 12) throw bad('Date d\'expiration invalide (MM/AA)');
-  const now = new Date();
-  const expYear = 2000 + Number(m[2]);
-  if (expYear < now.getFullYear() || (expYear === now.getFullYear() && Number(m[1]) < now.getMonth() + 1)) throw bad('Carte expirée');
-  if (!/^\d{3,4}$/.test(String(card.cvv || ''))) throw bad('Cryptogramme invalide');
-  if (number.endsWith('0002')) throw new HttpError(402, 'Paiement refusé par la banque. Essayez une autre carte.');
-  return { last4: number.slice(-4), reference: 'PAY-' + require('crypto').randomBytes(5).toString('hex').toUpperCase() };
-}
-
 // ================= Commandes =================
 function orderView(id) {
   const order = db.prepare(`
     SELECT o.*, u.name AS customer_name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = ?`).get(id);
   if (!order) return null;
   order.lines = db.prepare('SELECT * FROM order_lines WHERE order_id = ? ORDER BY id').all(id);
-  order.payment = db.prepare('SELECT method,status,amount,reference,card_last4,created_at FROM payments WHERE order_id = ?').get(id) || null;
+  order.payment = db.prepare('SELECT id,method,status,amount,reference,card_last4,created_at FROM payments WHERE order_id = ?').get(id) || null;
   order.review = db.prepare('SELECT rating,comment,created_at FROM reviews WHERE order_id = ?').get(id) || null;
   return order;
 }
 
 router.post('/orders', (req, res) => {
-  const body = req.body || {};
-  const order_type = body.order_type === 'delivery' ? 'delivery' : body.order_type === 'pickup' ? 'pickup' : null;
-  if (!order_type) throw bad('Choisissez la livraison ou le retrait');
-  const method = body.payment_method;
-  if (!['card', 'cash'].includes(method)) throw bad('Choisissez un mode de paiement');
-  const phone = optString(body.phone, 'Le téléphone', 30) || req.user.phone;
-  if (!phone) throw bad('Un numéro de téléphone est requis');
-  const address = order_type === 'delivery' ? (optString(body.address, 'L\'adresse', 200) || req.user.address) : null;
-  if (order_type === 'delivery' && !address) throw bad('Une adresse de livraison est requise');
-  const note = optString(body.note, 'La note', 300);
-
-  const id = tx(() => {
-    const lines = cartLines(req.user.id);
-    if (!lines.length) throw bad('Votre panier est vide');
-    const gone = lines.filter((l) => !l.available);
-    if (gone.length) throw new HttpError(409, `Plus disponible : ${gone.map((l) => l.name).join(', ')}. Retirez-le du panier.`);
-
-    const subtotal = lines.reduce((s, l) => s + l.line_total, 0);
-    const cart = db.prepare('SELECT promo_code FROM carts WHERE user_id = ?').get(req.user.id);
-    const promo = cart?.promo_code ? checkPromo(cart.promo_code, subtotal) : null;
-    const t = computeTotals({ subtotal, orderType: order_type, promo });
-
-    // Paiement : la carte est débitée immédiatement (simulation), le paiement en espèces se fait à la réception.
-    const card = method === 'card' ? chargeCard(body.card) : null;
-    const payment_status = method === 'card' ? 'paid' : 'pending';
-
-    const orderId = Number(db.prepare(`
-      INSERT INTO orders (user_id,status,order_type,address,phone,note,subtotal,discount,delivery_fee,tax,total,promo_code,payment_method,payment_status)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-      .run(req.user.id, 'pending', order_type, address, phone, note, t.subtotal, t.discount, t.delivery_fee, t.tax, t.total,
-        promo ? promo.code : null, method, payment_status).lastInsertRowid);
-
-    const addLine = db.prepare('INSERT INTO order_lines (order_id,item_id,menu_id,label,emoji,unit_price,qty,line_total) VALUES (?,?,?,?,?,?,?,?)');
-    lines.forEach((l) => addLine.run(orderId, l.item_id, l.menu_id, l.name, l.emoji, l.unit_price, l.qty, l.line_total));
-    db.prepare('INSERT INTO payments (order_id,method,status,amount,reference,card_last4) VALUES (?,?,?,?,?,?)')
-      .run(orderId, method, payment_status, t.total, card?.reference || null, card?.last4 || null);
-
-    db.prepare('DELETE FROM cart_lines WHERE user_id = ?').run(req.user.id);
-    db.prepare('DELETE FROM carts WHERE user_id = ?').run(req.user.id);
-    // On mémorise téléphone/adresse pour la prochaine commande si le profil est vide.
-    db.prepare('UPDATE users SET phone = COALESCE(phone, ?), address = COALESCE(address, ?) WHERE id = ?').run(phone, address, req.user.id);
-    return orderId;
-  });
-  res.status(201).json(orderView(id));
+  const result = tx(() => orderService.createOrder({ userId: req.user.id, body: req.body || {} }));
+  res.status(201).json(orderView(result.id));
 });
 
 router.get('/orders', (req, res) => {
   const rows = db.prepare('SELECT id FROM orders WHERE user_id = ? ORDER BY created_at DESC, id DESC').all(req.user.id);
   res.json(rows.map((r) => orderView(r.id)));
+});
+
+router.get('/orders/:id/history', (req, res) => {
+  const id = reqInt(req.params.id, 'Commande', { min: 1 });
+  const order = db.prepare('SELECT user_id FROM orders WHERE id=?').get(id);
+  if (!order || order.user_id !== req.user.id) throw notFound('Commande introuvable');
+  res.json(orderHistory.getForOrder(id));
 });
 
 function ownOrder(req) {
@@ -207,15 +156,11 @@ function ownOrder(req) {
 router.get('/orders/:id', (req, res) => res.json(ownOrder(req)));
 
 router.post('/orders/:id/cancel', (req, res) => {
-  const o = ownOrder(req);
-  if (o.user_id !== req.user.id) throw notFound('Commande introuvable');
-  if (o.status !== 'pending') throw new HttpError(409, 'La commande est déjà en préparation et ne peut plus être annulée');
-  tx(() => {
-    db.prepare("UPDATE orders SET status = 'cancelled', payment_status = ?, updated_at = datetime('now') WHERE id = ?")
-      .run(o.payment_status === 'paid' ? 'refunded' : 'cancelled', o.id);
-    db.prepare('UPDATE payments SET status = ? WHERE order_id = ?').run(o.payment_status === 'paid' ? 'refunded' : 'cancelled', o.id);
-  });
-  res.json(orderView(o.id));
+  const id = reqInt(req.params.id, 'Commande', { min: 1 });
+  const order = ownOrder({ ...req, params: { ...req.params, id: String(id) } });
+  if (order.user_id !== req.user.id) throw notFound('Commande introuvable');
+  tx(() => orderService.transitionOrder({ orderId: id, to: 'cancelled', actor: { userId: req.user.id, role: 'customer' } }));
+  res.json(orderView(id));
 });
 
 router.post('/orders/:id/review', (req, res) => {
@@ -227,6 +172,32 @@ router.post('/orders/:id/review', (req, res) => {
   const comment = optString(req.body.comment, 'Le commentaire', 500);
   db.prepare('INSERT INTO reviews (order_id,user_id,rating,comment) VALUES (?,?,?,?)').run(o.id, req.user.id, rating, comment);
   res.status(201).json(orderView(o.id));
+});
+
+router.post('/orders/:id/complaints', (req, res) => {
+  const id = reqInt(req.params.id, 'Commande', { min: 1 });
+  const complaint = tx(() => {
+    const order = db.prepare('SELECT id,user_id,status FROM orders WHERE id=?').get(id);
+    if (!order || order.user_id !== req.user.id) throw notFound('Commande introuvable');
+    if (order.status !== 'delivered') throw new HttpError(409, 'Une réclamation est possible uniquement pour une commande livrée');
+
+    const category = reqString(req.body?.category, 'La catégorie', { min: 2, max: 80 });
+    const description = reqString(req.body?.description, 'La description', { min: 10, max: 2000 });
+    const duplicate = db.prepare(`
+      SELECT id FROM complaints WHERE order_id=? AND category=? AND description=?
+    `).get(id, category, description);
+    if (duplicate) throw new HttpError(409, 'Cette réclamation existe déjà pour cette commande');
+
+    const result = db.prepare(`
+      INSERT INTO complaints (order_id,user_id,category,description)
+      VALUES (?,?,?,?)
+    `).run(id, req.user.id, category, description);
+    return db.prepare(`
+      SELECT id,order_id,user_id,category,description,status,created_at
+      FROM complaints WHERE id=?
+    `).get(Number(result.lastInsertRowid));
+  });
+  res.status(201).json(complaint);
 });
 
 /** « Commander à nouveau » : remet dans le panier les lignes encore disponibles. */
