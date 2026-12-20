@@ -15,8 +15,11 @@ function optString(v, name, max = 500) {
   return reqString(v, name, { min: 1, max });
 }
 function reqInt(v, name, { min = 0, max = 1_000_000_000 } = {}) {
-  const n = Number(v);
-  if (v === '' || v == null || !Number.isInteger(n) || n < min || n > max) throw bad(`${name} invalide`);
+  let n;
+  if (typeof v === 'number') n = v;
+  else if (typeof v === 'string' && /^-?\d+$/.test(v.trim())) n = Number(v.trim());
+  else throw bad(`${name} invalide`);
+  if (!Number.isSafeInteger(n) || n < min || n > max) throw bad(`${name} invalide`);
   return n;
 }
 const flag = (v) => (v ? 1 : 0);

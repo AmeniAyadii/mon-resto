@@ -64,6 +64,10 @@ function requireAdmin(req, _res, next) {
   if (req.user?.role !== 'admin') return next(new HttpError(403, 'Accès réservé à l\'administration'));
   next();
 }
+function requireCustomer(req, _res, next) {
+  if (req.user?.role !== 'customer') return next(new HttpError(403, 'Accès réservé à l\'espace client'));
+  next();
+}
 
 // --- Limitation simple des tentatives de connexion (en mémoire) ---
 const attempts = new Map();
@@ -85,6 +89,6 @@ function publicUser(u) {
 }
 
 module.exports = {
-  hashPassword, verifyPassword, sign, requireAuth, requireAdmin,
+  hashPassword, verifyPassword, sign, requireAuth, requireAdmin, requireCustomer,
   checkLoginRate, clearLoginRate, publicUser, tierOf,
 };

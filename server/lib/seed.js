@@ -1,9 +1,28 @@
 const { db, tx } = require('./db');
 const { hashPassword } = require('./auth');
 
+const DEMO_ITEM_NAMES = [
+  'Salade méchouia', "Brik à l'œuf", 'Soupe de légumes', "Couscous à l'agneau",
+  'Spaghetti bolognaise', 'Poulet grillé et frites', 'Riz au poulet curry',
+  'Margherita', 'Reine', 'Quatre fromages', 'Diavola', 'Classic', 'Cheese Bacon',
+  'Veggie', 'Tiramisu', 'Fondant au chocolat', 'Salade de fruits frais',
+  'Eau minérale 50 cl', 'Limonade maison', "Jus d'orange pressé", 'Café', 'Thé à la menthe',
+];
+
+function ensureDemoStock(itemIds = null) {
+  const ids = itemIds || db.prepare(
+    `SELECT id FROM items WHERE name IN (${DEMO_ITEM_NAMES.map(() => '?').join(',')})`,
+  ).all(...DEMO_ITEM_NAMES).map(({ id }) => id);
+  const addStock = db.prepare('INSERT OR IGNORE INTO stock (item_id,quantity,reserved) VALUES (?,0,0)');
+  ids.forEach((id) => addStock.run(id));
+}
+
 /** Données de démonstration (exécutées uniquement si la base est vide). Prix en centimes. */
 function seed() {
-  if (db.prepare('SELECT COUNT(*) AS n FROM users').get().n > 0) return;
+  if (db.prepare('SELECT COUNT(*) AS n FROM users').get().n > 0) {
+    tx(() => ensureDemoStock());
+    return;
+  }
   tx(() => {
     const addUser = db.prepare('INSERT INTO users (name,email,password_hash,role,phone,address) VALUES (?,?,?,?,?,?)');
     addUser.run('Administrateur', process.env.ADMIN_EMAIL || 'admin@mon-resto.local',
@@ -49,6 +68,7 @@ function seed() {
       'INSERT INTO items (category_id,name,description,price,emoji,vegetarian,spicy) VALUES (?,?,?,?,?,?,?)');
     const itemId = {};
     items.forEach(([c, n, d, p, e, v, s]) => { itemId[n] = Number(addItem.run(catId[c], n, d, p, e, v, s).lastInsertRowid); });
+    ensureDemoStock(Object.values(itemId));
 
     const IMAGES = [
     ['Margherita', 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=70'],
