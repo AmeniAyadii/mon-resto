@@ -1,0 +1,29 @@
+{
+  "scenario": "TEST-10",
+  "status": "FAIL",
+  "durationMs": 40540,
+  "tests": [
+    {
+      "name": "TEST-10 — Afficher le résultat du mode Mock et préserver la base face à une saisie SQL hostile",
+      "status": "FAIL",
+      "durationMs": 31902,
+      "errors": [
+        "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+        "Error: locator.fill: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Email')\u001b[22m\n\n\n   8 | async function login(page, user) {\n   9 |   await page.goto('/#/login');\n> 10 |   await page.getByLabel('Email').fill(user.email);\n     |                                  ^\n  11 |   await page.getByLabel('Mot de passe').fill(user.password);\n  12 |   await page.locator('form[data-form=\"login\"] button').click();\n  13 | }\n    at login (D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\text-to-sql.spec.js:10:34)\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\text-to-sql.spec.js:23:3"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T15:04:01.537Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Interface admin Text-to-SQL en mode Mock, contrainte de saisie, affichage de résultat/SQL et absence de modification SQLite.",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

@@ -1,0 +1,25 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "PASS",
+  "durationMs": 9522,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-11.3 — refus atomique d’un panier multi-articles",
+      "status": "PASS",
+      "durationMs": 3411,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T19:26:53.959Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-panier-multi-lignes-refuse-atomique.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

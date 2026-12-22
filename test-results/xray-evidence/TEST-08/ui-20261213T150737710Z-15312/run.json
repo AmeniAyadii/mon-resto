@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-08",
+  "status": "PASS",
+  "durationMs": 11858,
+  "tests": [
+    {
+      "name": "TEST-08 — Créer une réclamation depuis le détail d’une commande livrée",
+      "status": "PASS",
+      "durationMs": 5118,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T15:07:49.582Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Formulaire de réclamation en UI, création confirmée et doublon refusé, avec vérification SQLite filtrée.",
+  "artifacts": [
+    "screenshots/xray-screenshot-reclamation-creee-confirmation.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

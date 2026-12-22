@@ -1,0 +1,25 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "PASS",
+  "durationMs": 8728,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-09.1-09.2 — colonnes admin et ajustement stock vérifiés",
+      "status": "PASS",
+      "durationMs": 3130,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T19:25:41.591Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-admin-stock-physique-reserve-disponible-ajustement.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-05",
+  "status": "PASS",
+  "durationMs": 7112,
+  "tests": [
+    {
+      "name": "TEST-05 — Paiement accepté, consommation unique du stock et panier vidé",
+      "status": "PASS",
+      "durationMs": 2284,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:45:05.447Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Paiement accepté, commande, paiement, réservation, consommation stock et rejeu idempotent.",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-payee-stock-consomme.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

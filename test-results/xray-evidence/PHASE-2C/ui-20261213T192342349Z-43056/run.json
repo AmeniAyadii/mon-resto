@@ -1,0 +1,27 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "FAIL",
+  "durationMs": 9714,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.3 — livraison persistée, frais et adresse obligatoire",
+      "status": "FAIL",
+      "durationMs": 3935,
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoContain\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // indexOf\u001b[22m\n\nExpected substring: \u001b[32m\"Adresse\"\u001b[39m\nReceived string:    \u001b[31m\"Une adresse de livraison est requise\"\u001b[39m\n\n  137 |   });\n  138 |   expect(invalid.status()).toBe(400);\n> 139 |   expect((await invalid.json()).error).toContain('Adresse');\n      |                                        ^\n  140 |   expect(inspectTestDatabase((db) => ({ orders: db.prepare('SELECT COUNT(*) AS n FROM orders').get().n,\n  141 |     payments: db.prepare('SELECT COUNT(*) AS n FROM payments').get().n }))).toEqual({ orders: 1, payments: 1 });\n  142 | });\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:139:40"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T19:23:52.080Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-livraison-adresse-frais.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

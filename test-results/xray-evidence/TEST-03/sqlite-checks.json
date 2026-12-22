@@ -1,0 +1,18 @@
+[
+  {
+    "orders": 0,
+    "payments": 0,
+    "stock": {
+      "quantity": 20,
+      "reserved": 0
+    }
+  },
+  {
+    "orders": 0,
+    "payments": 0,
+    "stock": {
+      "quantity": 20,
+      "reserved": 0
+    }
+  }
+]

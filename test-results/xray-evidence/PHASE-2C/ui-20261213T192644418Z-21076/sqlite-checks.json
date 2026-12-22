@@ -1,0 +1,54 @@
+[
+  {
+    "orders": 0,
+    "payments": 0,
+    "reservations": [],
+    "movements": [
+      {
+        "item_id": 2,
+        "order_id": null,
+        "payment_id": null,
+        "type": "adjustment",
+        "quantity": -20
+      }
+    ],
+    "stock": [
+      {
+        "item_id": 1,
+        "quantity": 20,
+        "reserved": 0
+      },
+      {
+        "item_id": 2,
+        "quantity": 0,
+        "reserved": 0
+      }
+    ]
+  },
+  {
+    "orders": 0,
+    "payments": 0,
+    "reservations": [],
+    "movements": [
+      {
+        "item_id": 2,
+        "order_id": null,
+        "payment_id": null,
+        "type": "adjustment",
+        "quantity": -20
+      }
+    ],
+    "stock": [
+      {
+        "item_id": 1,
+        "quantity": 20,
+        "reserved": 0
+      },
+      {
+        "item_id": 2,
+        "quantity": 0,
+        "reserved": 0
+      }
+    ]
+  }
+]

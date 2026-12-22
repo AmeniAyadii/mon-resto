@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-10",
+  "status": "PASS",
+  "durationMs": 10270,
+  "tests": [
+    {
+      "name": "TEST-10 — Afficher le résultat du mode Mock et préserver la base face à une saisie SQL hostile",
+      "status": "PASS",
+      "durationMs": 3161,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T15:05:35.264Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Interface admin Text-to-SQL en mode Mock, contrainte de saisie, affichage de résultat/SQL et absence de modification SQLite.",
+  "artifacts": [
+    "screenshots/xray-screenshot-text-to-sql-mock-et-sql-valide.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

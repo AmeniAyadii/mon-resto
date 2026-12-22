@@ -1,0 +1,23 @@
+[
+  {
+    "orderCount": 0,
+    "paymentCount": 0,
+    "stock": {
+      "quantity": 2,
+      "reserved": 0
+    },
+    "reservationCount": 0,
+    "movementCount": 0
+  },
+  {
+    "orderCount": 0,
+    "paymentCount": 0,
+    "stock": {
+      "quantity": 2,
+      "reserved": 0
+    },
+    "reservationCount": 0,
+    "movementCount": 0,
+    "consumptionCount": 0
+  }
+]

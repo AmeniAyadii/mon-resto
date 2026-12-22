@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-06",
+  "status": "PASS",
+  "durationMs": 5455,
+  "tests": [
+    {
+      "name": "TEST-06 — Refuser un paiement par carte sans créer de commande ni consommer le stock",
+      "status": "PASS",
+      "durationMs": 1821,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:45:11.806Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Carte refusée, message de reprise, panier conservé et absence de consommation.",
+  "artifacts": [
+    "screenshots/xray-screenshot-paiement-refuse-reessai.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

@@ -1,0 +1,25 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "PASS",
+  "durationMs": 8535,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.4 — Pickup choisi, persisté et affiché au détail",
+      "status": "PASS",
+      "durationMs": 3873,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T19:24:27.237Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-pickup-detail.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

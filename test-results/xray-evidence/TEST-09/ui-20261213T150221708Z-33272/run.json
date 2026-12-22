@@ -1,0 +1,28 @@
+{
+  "scenario": "TEST-09",
+  "status": "FAIL",
+  "durationMs": 16716,
+  "tests": [
+    {
+      "name": "TEST-09 — Afficher uniquement le profil associé à la session client",
+      "status": "FAIL",
+      "durationMs": 10649,
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('form[data-form=\"login\"]')\nExpected: visible\nTimeout: 7000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('form[data-form=\"login\"]') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('form[data-form=\"login\"]')\u001b[22m\n\n\n  29 |\n  30 |   await page.getByRole('button', { name: 'Se déconnecter' }).click();\n> 31 |   await expect(page.locator('form[data-form=\"login\"]')).toBeVisible();\n     |                                                         ^\n  32 |   await login(page, USERS.second);\n  33 |   await page.goto('/#/profile');\n  34 |   await expect(page.getByRole('heading', { name: 'Mon profil' })).toBeVisible();\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\profile-security.spec.js:31:57"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T15:02:38.491Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Redirection d’un utilisateur anonyme et isolation visuelle des profils de deux clients synthétiques.",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

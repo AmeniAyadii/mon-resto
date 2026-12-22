@@ -1,0 +1,27 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "FAIL",
+  "durationMs": 14180,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-09.1-09.2 — colonnes admin et ajustement stock vérifiés",
+      "status": "FAIL",
+      "durationMs": 9464,
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('td').nth(1)\nExpected substring: \u001b[32m\"20\"\u001b[39m\nReceived string:    \u001b[31m\"\"\u001b[39m\nTimeout: 7000ms\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('td').nth(1) with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('td').nth(1)\u001b[22m\n\u001b[2m    18 × locator resolved to <td>…</td>\u001b[22m\n\u001b[2m       - unexpected value \"\"\u001b[22m\n\n\n  168 |   const apiBefore = apiRows.find((entry) => entry.name === TEST_CATALOG.items.pizza);\n  169 |   const row = page.locator('.adm-stock-table tbody tr').filter({ hasText: TEST_CATALOG.items.pizza });\n> 170 |   await expect(row.locator('td').nth(1)).toContainText(String(apiBefore.quantity));\n      |                                          ^\n  171 |   await expect(row.locator('td').nth(2)).toContainText(String(apiBefore.reserved));\n  172 |   await expect(row.locator('td').nth(3)).toContainText(String(apiBefore.available));\n  173 |   const input = row.locator('input.stock-input'); await input.fill(String(apiBefore.quantity - 2));\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:170:42"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T19:24:46.053Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

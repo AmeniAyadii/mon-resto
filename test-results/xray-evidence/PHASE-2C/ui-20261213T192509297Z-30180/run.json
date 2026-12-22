@@ -1,0 +1,27 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "FAIL",
+  "durationMs": 9853,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-09.1-09.2 — colonnes admin et ajustement stock vérifiés",
+      "status": "FAIL",
+      "durationMs": 3523,
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('input.stock-input')\nExpected: \u001b[32m\"20\"\u001b[39m\nError: strict mode violation: locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('input.stock-input') resolved to 2 elements:\n    1) <input min=\"0\" value=\"20\" type=\"number\" data-stock-qty=\"1\" class=\"stock-input \" aria-label=\"Stock physique Pizza Soleil E2E\"/> aka getByRole('spinbutton', { name: 'Stock physique Pizza Soleil' })\n    2) <input min=\"0\" value=\"3\" type=\"number\" data-stock-threshold=\"1\" class=\"stock-input stock-input--threshold \" aria-label=\"Seuil de stock faible Pizza Soleil E2E\"/> aka getByRole('spinbutton', { name: 'Seuil de stock faible Pizza' })\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('input.stock-input') with timeout 7000ms\u001b[22m\n\u001b[2m  - waiting for locator('.adm-stock-table tbody tr').filter({ hasText: 'Pizza Soleil E2E' }).locator('input.stock-input')\u001b[22m\n\n\n  168 |   const apiBefore = apiRows.find((entry) => entry.name === TEST_CATALOG.items.pizza);\n  169 |   const row = page.locator('.adm-stock-table tbody tr').filter({ hasText: TEST_CATALOG.items.pizza });\n> 170 |   await expect(row.locator('input.stock-input')).toHaveValue(String(apiBefore.quantity));\n      |                                                  ^\n  171 |   await expect(row.locator('td').nth(2)).toContainText(String(apiBefore.reserved));\n  172 |   await expect(row.locator('td').nth(3)).toContainText(String(apiBefore.available));\n  173 |   const input = row.locator('input.stock-input'); await input.fill(String(apiBefore.quantity - 2));\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:170:50"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T19:25:19.175Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

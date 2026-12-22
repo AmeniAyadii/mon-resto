@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "order_type": "delivery",
+    "delivery_fee": 300
+  },
+  {
+    "orders": 1,
+    "payments": 1
+  }
+]

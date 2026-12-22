@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-13",
+  "status": "PASS",
+  "durationMs": 18876,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.3 — livraison persistée, frais et adresse obligatoire",
+      "status": "PASS",
+      "durationMs": 4409,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-14T23:48:37.482Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Livraison et adresse persistées, frais calculés et adresse obligatoire vérifiée.",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-livraison-adresse-frais.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

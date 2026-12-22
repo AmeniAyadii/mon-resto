@@ -1,0 +1,29 @@
+{
+  "scenario": "TEST-11",
+  "status": "FAIL",
+  "durationMs": 39937,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-11.3 — refus atomique d’un panier multi-articles",
+      "status": "FAIL",
+      "durationMs": 31646,
+      "errors": [
+        "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+        "Error: locator.click: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.dish').filter({ hasText: 'Pizza Soleil E2E' }).getByRole('button', { name: /Ajouter au panier/ })\u001b[22m\n\n\n  26 |   const product = page.locator('.dish').filter({ hasText: name });\n  27 |   await expect(product).toBeVisible();\n> 28 |   await product.getByRole('button', { name: /Ajouter au panier/ }).click();\n     |                                                                    ^\n  29 |   await expect(page.locator('.toast').filter({ hasText: 'Ajouté au panier' }).last()).toBeVisible();\n  30 | }\n  31 |\n    at addItem (D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:28:68)\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:49:3"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-14T22:29:36.101Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Refus atomique d’une commande multi-articles lorsque le stock d’un article est insuffisant.",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

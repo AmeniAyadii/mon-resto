@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-09",
+  "status": "PASS",
+  "durationMs": 10192,
+  "tests": [
+    {
+      "name": "TEST-09 — Afficher uniquement le profil associé à la session client",
+      "status": "PASS",
+      "durationMs": 2757,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T15:09:14.693Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Redirection d’un utilisateur anonyme et isolation visuelle des profils de deux clients synthétiques.",
+  "artifacts": [
+    "screenshots/xray-screenshot-profil-second-client-isole.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

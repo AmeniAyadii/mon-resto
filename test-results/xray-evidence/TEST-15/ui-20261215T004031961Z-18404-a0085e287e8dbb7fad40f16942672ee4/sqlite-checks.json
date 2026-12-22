@@ -1,0 +1,13 @@
+[
+  {
+    "stock": {
+      "item_id": 1,
+      "quantity": 18
+    },
+    "movement": {
+      "type": "adjustment",
+      "quantity": -2,
+      "note": "Ajustement administrateur"
+    }
+  }
+]

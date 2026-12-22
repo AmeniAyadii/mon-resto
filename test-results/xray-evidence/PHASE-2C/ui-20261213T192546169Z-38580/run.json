@@ -1,0 +1,25 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "PASS",
+  "durationMs": 8720,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-13.2 — soumission checkout avec panier devenu vide",
+      "status": "PASS",
+      "durationMs": 3273,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T19:25:54.904Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-checkout-panier-vide-message-refus.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

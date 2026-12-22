@@ -7,6 +7,7 @@ const SCHEMA = Object.freeze({
   order_line_components: new Set(['order_line_id', 'item_id', 'quantity']),
   items: new Set(['id', 'category_id', 'name', 'price', 'available']),
   categories: new Set(['id', 'name']),
+  stock: new Set(['item_id', 'quantity', 'reserved', 'low_stock_threshold', 'updated_at']),
 });
 const FUNCTIONS = new Set(['count', 'sum', 'avg', 'min', 'max', 'round', 'date', 'datetime', 'strftime', 'coalesce', 'ifnull', 'nullif', 'lower', 'upper']);
 const PARAM_VALUE_TYPES = new Set(['string', 'number', 'boolean']);

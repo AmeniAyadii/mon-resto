@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-03",
+  "status": "PASS",
+  "durationMs": 5022,
+  "tests": [
+    {
+      "name": "TEST-03 — Ajouter un produit disponible au panier et gérer ses quantités",
+      "status": "PASS",
+      "durationMs": 1972,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:44:45.430Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Ajout, quantités, sous-total, frais, total et suppression du panier.",
+  "artifacts": [
+    "screenshots/xray-screenshot-panier-quantite-prix-frais-total.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

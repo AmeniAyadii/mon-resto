@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-01",
+  "status": "PASS",
+  "durationMs": 10461,
+  "tests": [
+    {
+      "name": "TEST-01 — Consulter le catalogue des produits",
+      "status": "PASS",
+      "durationMs": 3850,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:44:34.752Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Catalogue, catégories, images/fallback, recherche, filtres et composition des menus.",
+  "artifacts": [
+    "screenshots/xray-screenshot-catalogue-filtres-menu.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

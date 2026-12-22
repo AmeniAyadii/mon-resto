@@ -1,0 +1,51 @@
+{
+  "audit_date": "2026-12-13",
+  "scope": "Jira/Xray Part 3, Mon-Resto",
+  "jira_verified": true,
+  "test_plan": {
+    "key": "SCRUM-35",
+    "tests": ["SCRUM-25", "SCRUM-26", "SCRUM-27", "SCRUM-28", "SCRUM-29", "SCRUM-30", "SCRUM-31", "SCRUM-32", "SCRUM-33", "SCRUM-34"],
+    "count": 10,
+    "displayed_plan_status": "TO DO 10/10",
+    "note": "Plan-level aggregate; not the Test Run statuses."
+  },
+  "executions": [
+    {"key": "SCRUM-36", "tests": ["SCRUM-25", "SCRUM-26", "SCRUM-27", "SCRUM-28", "SCRUM-29", "SCRUM-30", "SCRUM-31"], "count": 7, "passed": 7, "failed": 0, "todo": 0},
+    {"key": "SCRUM-37", "tests": ["SCRUM-32", "SCRUM-33", "SCRUM-34"], "count": 3, "passed": 3, "failed": 0, "todo": 0}
+  ],
+  "runs": [
+    {"test": "TEST-01", "issue": "SCRUM-25", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-9", "epic": "SCRUM-5", "story_priority": "High", "coverage": "NON DÉMONTRÉE", "ac_coverage": {"covered": [], "not_demonstrated": ["consult stock physical/reserved/available quantities", "modify physical stock", "refuse order exceeding stock"]}},
+    {"test": "TEST-02", "issue": "SCRUM-26", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-9", "epic": "SCRUM-5", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"partial": ["stock-zero/unavailable product refused"], "not_demonstrated": ["admin stock view", "modify stock"]}},
+    {"test": "TEST-03", "issue": "SCRUM-27", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-13", "epic": "SCRUM-6", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"partial": ["cart summary items, quantities and total"], "not_demonstrated": ["submit valid order and unique number", "reject submit of empty cart"]}},
+    {"test": "TEST-04", "issue": "SCRUM-28", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-11", "epic": "SCRUM-5", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"covered": ["reject a single item quantity exceeding available stock"], "not_demonstrated": ["accept sufficient stock", "reject whole multi-item order atomically"]}},
+    {"test": "TEST-05", "issue": "SCRUM-29", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-13", "epic": "SCRUM-6", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"partial": ["valid paid order created"], "not_demonstrated": ["empty cart rejection", "full recap criteria"], "coverage_limit": "idempotence of stock.consume only; no full payment HTTP replay proof"}},
+    {"test": "TEST-06", "issue": "SCRUM-30", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-14", "epic": "SCRUM-6", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"partial": ["card-payment refusal path"], "not_demonstrated": ["successful card payment", "cash payment", "delivery selection", "pickup selection"]}},
+    {"test": "TEST-07", "issue": "SCRUM-31", "execution": "SCRUM-36", "status": "PASSED", "story": "SCRUM-15", "epic": "SCRUM-6", "story_priority": "High", "coverage": "COMPLETE per archived proof", "ac_coverage": {"covered": ["history list", "current order status/details", "empty history", "inter-customer isolation"]}},
+    {"test": "TEST-08", "issue": "SCRUM-32", "execution": "SCRUM-37", "status": "PASSED", "story": "SCRUM-18", "epic": "SCRUM-7", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"covered": ["valid complaint initially open", "missing fields blocked/rejected"], "not_demonstrated": ["explicit rejection for undelivered order not unambiguously established", "subsequent customer list absent in UI"]}},
+    {"test": "TEST-09", "issue": "SCRUM-33", "execution": "SCRUM-37", "status": "PASSED", "story": "SCRUM-17", "epic": "SCRUM-7", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"partial": ["profile read/isolation and session-linked access"], "not_demonstrated": ["invalid profile data rejected in UI", "full profile modification UI path"], "coverage_limit": "no UI profile-by-ID route; password checks backend only"}},
+    {"test": "TEST-10", "issue": "SCRUM-34", "execution": "SCRUM-37", "status": "PASSED", "story": "SCRUM-21", "epic": "SCRUM-8", "story_priority": "High", "coverage": "PARTIAL", "ac_coverage": {"covered_backend": ["authorized SELECT executes without mutation", "dangerous/non-allowed SQL blocked", "result limit policy"], "not_demonstrated": ["generation/integration by a real LLM"]}, "structured_run_steps": 0, "coverage_limit": "Mock provider only; no real LLM validation; run shows no structured step results"}
+  ],
+  "description_updates": ["TEST-01", "TEST-02", "TEST-03", "TEST-04", "TEST-05", "TEST-06", "TEST-08", "TEST-09", "TEST-10"],
+  "statuses_modified": false,
+  "campaigns_rerun": false,
+  "business_features_modified": false,
+  "env_modified": false,
+  "real_database_used": false,
+  "historical_evidence_deleted": false,
+  "linked_story_priorities": {"SCRUM-9": "High", "SCRUM-11": "High", "SCRUM-13": "High", "SCRUM-14": "High", "SCRUM-15": "High", "SCRUM-17": "High", "SCRUM-18": "High", "SCRUM-21": "High"},
+  "parent_epics": {"SCRUM-5": "Gestion du catalogue et des stocks", "SCRUM-6": "Gestion des commandes et suivi", "SCRUM-7": "Gestion des clients et des réclamations", "SCRUM-8": "Analyse intelligente des données avec l'IA"},
+  "acceptance_criteria_present_on_linked_stories": true,
+  "acceptance_criteria_coverage_fully_proven": false,
+  "epic_story_test_execution_result_links_verified": true,
+  "test_execution_descriptions_updated_and_verified_after_reload": true,
+  "case_observations_itemized_in_execution_descriptions": true,
+  "structured_xray_run_step_observations_added": false,
+  "part3_declared_complete": false,
+  "manual_actions_remaining": [
+    "Resolve or justify TEST-01 → SCRUM-9: its catalog scenario does not demonstrate stock-quantity management by itself.",
+    "Address the Story acceptance criteria marked partial or not demonstrated in coverage-test-01-to-10.md according to the official rubric.",
+    "Keep structured Xray step outcomes as a potential requirement only if the rubric demands them; execution descriptions now contain per-test observations but do not create structured run steps.",
+    "Keep TEST-08/09/10 coverage limitations explicit; TEST-10 validates the Mock-backed UI and backend safeguards only, never a real LLM.",
+    "If the official rubric requires structured Xray steps, add and execute those only with evidence; preserve all existing PASS statuses unless contrary proof appears."
+  ]
+}

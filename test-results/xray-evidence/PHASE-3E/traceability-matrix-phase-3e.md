@@ -1,0 +1,15 @@
+# Matrice de traçabilité préparatoire — Phase 3E
+
+Les associations de Stories et Tests existants sont celles relevées directement dans Jira lors de la Phase 3D. Les scénarios Phase 2C et leurs PASS sont uniquement locaux. Aucun Test Run exact n'est vérifiable pour ces preuves; aucun fichier n'est attaché.
+
+| Critère | Story | Test existant ou nouveau | Justification | Preuve locale |
+|---|---|---|---|---|
+| SCRUM-11 AC-11.3 — refus atomique multi-articles | SCRUM-11 | SCRUM-38 / TEST-11 existe déjà; réutiliser après enregistrement et vérification de ses étapes | La description couvre le panier multi-articles; Phase 3D a vu le lien vers SCRUM-11 mais le panneau Xray indiquait « Aucune étape n'est définie ». TEST-04 ne couvre qu'une ligne insuffisante. Aucun doublon à créer. | `../PHASE-2C/ui-20261213T192644418Z-21076/` |
+| SCRUM-14 AC-14.2 — Cash enregistré | SCRUM-14 | Nouveau Test distinct à préparer | TEST-05 est générique et ne prouve pas explicitement Cash/persistance; TEST-06 est un refus de paiement carte. | `../PHASE-2C/ui-20261213T192203078Z-2416/` |
+| SCRUM-14 AC-14.3 — Delivery, adresse et frais | SCRUM-14 | Nouveau Test distinct à préparer | Aucun Test existant visible ne décrit l'adresse, les frais et le refus sans adresse; TEST-06 vise la carte. Le montant des frais est propre à la configuration E2E observée. | `../PHASE-2C/ui-20261213T192401478Z-30412/` |
+| SCRUM-14 AC-14.4 — Pickup enregistré | SCRUM-14 | Nouveau Test distinct à préparer | Aucun Test lié visible ne cible le choix Pickup, l'absence d'adresse obligatoire et le détail de commande. | `../PHASE-2C/ui-20261213T192418684Z-32996/` |
+| SCRUM-9 AC-09.1 — affichage physique/réservé/disponible | SCRUM-9 | Nouveau Test distinct à préparer; ne pas réutiliser TEST-01/02 | TEST-01 couvre catalogue/recherche client (et son lien SCRUM-9 reste litigieux); TEST-02 concerne un produit indisponible côté client. Aucun ne démontre l'écran admin ni la comparaison API. | `../PHASE-2C/ui-20261213T192532847Z-14024/` |
+| SCRUM-9 AC-09.2 — ajustement admin du stock | SCRUM-9 | Même nouveau Test distinct que AC-09.1, si les étapes couvrent explicitement affichage et mutation; sinon séparer après revue Xray | La preuve locale couvre ajustement via UI, valeurs avant/après et mouvement `adjustment`. TEST-01/02 ne couvrent pas cette action admin. | `../PHASE-2C/ui-20261213T192532847Z-14024/` |
+| SCRUM-13 AC-13.2 — refus checkout vide | SCRUM-13 | Nouveau Test distinct à préparer | TEST-03 teste l'ajout/modification/retrait d'articles, pas la soumission du checkout vide; TEST-05 est une commande payée. | `../PHASE-2C/ui-20261213T192546169Z-38580/` |
+
+**Règle d'association :** ne joindre les dossiers locaux qu'après identification du Test et du Test Run exacts, vérification que les étapes enregistrées correspondent à la portée, puis relecture de la pièce jointe après téléversement. La Phase 3D n'a pas pu accéder aux détails individuels des runs (date, observations, pièces jointes); l'agrégat PASSED 7/7 ou 3/3 ne suffit pas à identifier la cible.

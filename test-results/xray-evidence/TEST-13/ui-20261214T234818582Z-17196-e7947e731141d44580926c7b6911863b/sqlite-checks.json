@@ -1,0 +1,22 @@
+[
+  {
+    "order": {
+      "id": 1,
+      "order_type": "delivery",
+      "delivery_fee": 300,
+      "payment_method": "cash",
+      "payment_status": "pending",
+      "total": 1534
+    },
+    "payment": {
+      "order_id": 1,
+      "method": "cash",
+      "status": "pending",
+      "amount": 1534
+    }
+  },
+  {
+    "orders": 1,
+    "payments": 1
+  }
+]

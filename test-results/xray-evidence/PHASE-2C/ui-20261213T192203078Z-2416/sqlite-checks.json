@@ -1,0 +1,15 @@
+[
+  {
+    "order": {
+      "id": 1,
+      "payment_method": "cash",
+      "payment_status": "pending"
+    },
+    "payment": {
+      "order_id": 1,
+      "method": "cash",
+      "status": "pending",
+      "amount": 1234
+    }
+  }
+]

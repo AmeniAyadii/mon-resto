@@ -1,0 +1,25 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "PASS",
+  "durationMs": 10517,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.3 — livraison persistée, frais et adresse obligatoire",
+      "status": "PASS",
+      "durationMs": 3820,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T19:24:12.020Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-livraison-adresse-frais.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

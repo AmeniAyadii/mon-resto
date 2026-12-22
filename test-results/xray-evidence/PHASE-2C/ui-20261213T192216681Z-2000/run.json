@@ -1,0 +1,27 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "FAIL",
+  "durationMs": 9451,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.3 — livraison persistée, frais et adresse obligatoire",
+      "status": "FAIL",
+      "durationMs": 3613,
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m201\u001b[39m\nReceived: \u001b[31m400\u001b[39m\n\n  113 |   const responsePromise = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/orders' && response.request().method() === 'POST');\n  114 |   await page.locator('#pay-btn').click();\n> 115 |   const response = await responsePromise; expect(response.status()).toBe(201);\n      |                                                                     ^\n  116 |   const created = await response.json();\n  117 |   const snapshot = inspectTestDatabase((db) => {\n  118 |     const order = db.prepare('SELECT id,order_type,address,delivery_fee FROM orders WHERE id=?').get(created.id);\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:115:69"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T19:22:26.167Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-final-state.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

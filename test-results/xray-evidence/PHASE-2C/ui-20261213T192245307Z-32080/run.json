@@ -1,0 +1,28 @@
+{
+  "scenario": "PHASE-2C",
+  "status": "FAIL",
+  "durationMs": 37032,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.3 — livraison persistée, frais et adresse obligatoire",
+      "status": "FAIL",
+      "durationMs": 30640,
+      "errors": [
+        "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+        "Error: locator.fill: Test timeout of 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Nom complet')\u001b[22m\n\n\n   9 | async function register(page, email, address = '') {\n  10 |   await page.goto('/#/register');\n> 11 |   await page.getByLabel('Nom complet').fill('Client Synthétique Phase 2C');\n     |                                        ^\n  12 |   await page.getByLabel('Email').fill(email);\n  13 |   await page.getByLabel('Mot de passe').fill(PASSWORD);\n  14 |   await page.locator('form[data-form=\"register\"] button').click();\n    at register (D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:11:40)\n    at D:\\Projet_restaurant\\Projet-resto-version3\\mon-resto\\test\\e2e\\phase-2c.spec.js:125:3"
+      ]
+    }
+  ],
+  "collectedAt": "2026-12-13T19:23:22.428Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-livraison-adresse-frais.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

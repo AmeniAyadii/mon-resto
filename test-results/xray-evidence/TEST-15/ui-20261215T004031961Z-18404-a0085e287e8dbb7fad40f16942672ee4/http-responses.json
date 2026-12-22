@@ -1,0 +1,444 @@
+[
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/config",
+    "status": 200,
+    "body": {
+      "currency": "TND",
+      "tax_rate": 0.07,
+      "delivery_fee": 300,
+      "free_delivery_from": 5000
+    }
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/categories",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "description": "Catégorie de test déterministe",
+        "emoji": "•",
+        "position": 0,
+        "image": null,
+        "item_count": 1
+      },
+      {
+        "id": 2,
+        "description": "Catégorie de test déterministe",
+        "emoji": "•",
+        "position": 1,
+        "image": null,
+        "item_count": 1
+      },
+      {
+        "id": 3,
+        "description": "Catégorie de test déterministe",
+        "emoji": "•",
+        "position": 2,
+        "image": null,
+        "item_count": 1
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/items",
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "category_id": 1,
+        "description": "Salade de fixture",
+        "price": 876,
+        "emoji": "🥗",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "/e2e-missing-image.jpg",
+        "category_name": "Entrées E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 1,
+        "category_id": 2,
+        "description": "Pizza de fixture",
+        "price": 1234,
+        "emoji": "🍕",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+        "category_name": "Pizzas E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 3,
+        "category_id": 3,
+        "description": "Burger de fixture",
+        "price": 1420,
+        "emoji": "🍔",
+        "available": true,
+        "vegetarian": false,
+        "spicy": false,
+        "image": null,
+        "category_name": "Burgers E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/menus",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "description": "Menu composé de deux produits de fixture.",
+        "price": 2450,
+        "emoji": "🍽",
+        "active": true,
+        "image": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+        "available": true,
+        "stock_status": "ok",
+        "stock_shortages": [],
+        "items": [
+          {
+            "item_id": 1,
+            "emoji": "🍕",
+            "qty": 1
+          },
+          {
+            "item_id": 2,
+            "emoji": "🥗",
+            "qty": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/reviews/summary",
+    "status": 200,
+    "body": {
+      "count": 0,
+      "average": null,
+      "latest": []
+    }
+  },
+  {
+    "label": "browser",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "status": 200,
+    "body": {
+      "user": {
+        "id": 2,
+        "role": "admin",
+        "points": 0,
+        "tier": "Bronze",
+        "created_at": "2026-12-15 00:40:32"
+      }
+    }
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/admin/stock",
+    "status": 200,
+    "body": [
+      {
+        "item_id": 3,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      },
+      {
+        "item_id": 1,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      },
+      {
+        "item_id": 2,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/admin/stock/movements",
+    "status": 200,
+    "body": []
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/items",
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "category_id": 1,
+        "description": "Salade de fixture",
+        "price": 876,
+        "emoji": "🥗",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "/e2e-missing-image.jpg",
+        "category_name": "Entrées E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 1,
+        "category_id": 2,
+        "description": "Pizza de fixture",
+        "price": 1234,
+        "emoji": "🍕",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+        "category_name": "Pizzas E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 3,
+        "category_id": 3,
+        "description": "Burger de fixture",
+        "price": 1420,
+        "emoji": "🍔",
+        "available": true,
+        "vegetarian": false,
+        "spicy": false,
+        "image": null,
+        "category_name": "Burgers E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      }
+    ]
+  },
+  {
+    "label": "page.request",
+    "method": "GET",
+    "path": "/api/admin/stock",
+    "status": 200,
+    "body": [
+      {
+        "item_id": 3,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      },
+      {
+        "item_id": 1,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      },
+      {
+        "item_id": 2,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "PATCH",
+    "path": "/api/admin/stock/items/1",
+    "status": 200,
+    "body": {
+      "item_id": 1,
+      "quantity": 18,
+      "reserved": 0,
+      "available": 18,
+      "low_stock_threshold": 3,
+      "stock_status": "ok",
+      "updated_at": "2026-12-15 00:40:42"
+    }
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/admin/stock",
+    "status": 200,
+    "body": [
+      {
+        "item_id": 3,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      },
+      {
+        "item_id": 1,
+        "manually_available": 1,
+        "quantity": 18,
+        "reserved": 0,
+        "available": 18,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:42"
+      },
+      {
+        "item_id": 2,
+        "manually_available": 1,
+        "quantity": 20,
+        "reserved": 0,
+        "available": 20,
+        "low_stock_threshold": 3,
+        "stock_status": "ok",
+        "updated_at": "2026-12-15 00:40:32"
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/admin/stock/movements",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "item_id": 1,
+        "item_name": "Pizza Soleil E2E",
+        "order_id": null,
+        "payment_id": null,
+        "type": "adjustment",
+        "quantity": -2,
+        "note": "Ajustement administrateur",
+        "created_at": "2026-12-15 00:40:42"
+      }
+    ]
+  },
+  {
+    "label": "browser",
+    "method": "GET",
+    "path": "/api/items",
+    "status": 200,
+    "body": [
+      {
+        "id": 2,
+        "category_id": 1,
+        "description": "Salade de fixture",
+        "price": 876,
+        "emoji": "🥗",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "/e2e-missing-image.jpg",
+        "category_name": "Entrées E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 1,
+        "category_id": 2,
+        "description": "Pizza de fixture",
+        "price": 1234,
+        "emoji": "🍕",
+        "available": true,
+        "vegetarian": true,
+        "spicy": false,
+        "image": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+        "category_name": "Pizzas E2E",
+        "stock_quantity": 18,
+        "stock_reserved": 0,
+        "stock_available": 18,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      },
+      {
+        "id": 3,
+        "category_id": 3,
+        "description": "Burger de fixture",
+        "price": 1420,
+        "emoji": "🍔",
+        "available": true,
+        "vegetarian": false,
+        "spicy": false,
+        "image": null,
+        "category_name": "Burgers E2E",
+        "stock_quantity": 20,
+        "stock_reserved": 0,
+        "stock_available": 20,
+        "low_stock_threshold": 3,
+        "manually_available": true,
+        "stock_status": "ok"
+      }
+    ]
+  }
+]

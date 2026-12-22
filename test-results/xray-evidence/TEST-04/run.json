@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-04",
+  "status": "PASS",
+  "durationMs": 10377,
+  "tests": [
+    {
+      "name": "TEST-04 — Refuser la commande quand la quantité dépasse le stock disponible",
+      "status": "PASS",
+      "durationMs": 3954,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:44:56.952Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Stock dépassé refusé, aucune commande/paiement, stock et panier cohérents.",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-refusee-stock-insuffisant.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

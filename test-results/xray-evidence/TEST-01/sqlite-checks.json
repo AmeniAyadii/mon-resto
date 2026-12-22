@@ -1,0 +1,11 @@
+[
+  {
+    "categoryCount": 3,
+    "itemCount": 3,
+    "menuCount": 1,
+    "pizza": {
+      "price": 1234,
+      "available": 1
+    }
+  }
+]

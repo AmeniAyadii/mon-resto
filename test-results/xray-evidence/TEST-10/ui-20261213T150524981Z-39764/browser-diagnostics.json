@@ -1,0 +1,20 @@
+{
+  "pageErrors": [],
+  "consoleErrors": [
+    "Loading the stylesheet 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap' violates the following Content Security Policy directive: \"style-src 'self' 'unsafe-inline'\". Note that 'style-src-elem' was not explicitly set, so 'style-src' is used as a fallback. The action has been blocked.",
+    "Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED"
+  ],
+  "failedRequests": [
+    {
+      "method": "GET",
+      "path": "/css2",
+      "error": "csp"
+    },
+    {
+      "method": "GET",
+      "path": "/photo-1700513971603-eda40374ba0a",
+      "error": "net::ERR_NETWORK_ACCESS_DENIED"
+    }
+  ],
+  "serverResponses": []
+}

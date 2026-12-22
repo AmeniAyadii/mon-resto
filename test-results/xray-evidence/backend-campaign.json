@@ -1,0 +1,35 @@
+{
+  "auditDate": "2026-12-13",
+  "nodeVersion": "v22.18.0",
+  "commands": [
+    { "command": "node --test test/complaints.test.js", "test": "TEST-08", "status": "PASS", "passed": 6, "failed": 0, "durationMs": 2935.6109 },
+    { "command": "node --test test/profileSecurity.test.js", "test": "TEST-09", "status": "PASS", "passed": 5, "failed": 0, "durationMs": 3498.932 },
+    { "command": "node --test test/textToSql.test.js", "test": "TEST-10", "status": "PASS", "passed": 4, "failed": 0, "durationMs": 4507.8567 },
+    { "command": "npm.cmd test", "status": "PASS", "passed": 45, "failed": 0, "durationMs": 6776.8632 }
+  ],
+  "xray": {
+    "testPlan": "SCRUM-35",
+    "execution1": "SCRUM-36",
+    "execution2": "SCRUM-37",
+    "cases": {
+      "TEST-08": "SCRUM-32",
+      "TEST-09": "SCRUM-33",
+      "TEST-10": "SCRUM-34"
+    },
+    "planObserved": "10 cases visible; all marked TO DO",
+    "executionMembershipObserved": "No associated test rows visible in either execution's Tests section; descriptions alone do not prove membership"
+  },
+  "isolation": {
+    "complaints": "DB_FILE=:memory:",
+    "profileSecurity": "DB_FILE=:memory:",
+    "textToSql": "two SQLite files created inside a unique OS temporary directory, removed by test teardown",
+    "primaryDatabaseUsed": false,
+    "dotenvLoadedByTargetTests": false,
+    "migrationCommandRun": false
+  },
+  "evidenceLimitations": [
+    "Backend tests only for TEST-08..10; no browser screenshots or archived raw HTTP payloads were produced.",
+    "Test execution SCRUM-36 and SCRUM-37 membership could not be verified from their visible Tests sections.",
+    "No Xray issue, execution result, test status, Git commit, or push was changed."
+  ]
+}

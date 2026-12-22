@@ -1,0 +1,74 @@
+[
+  {
+    "orders": 0,
+    "payments": 0,
+    "stock": {
+      "quantity": 2,
+      "reserved": 0
+    }
+  },
+  {
+    "orderCount": 1,
+    "paymentCount": 1,
+    "order": {
+      "id": 1,
+      "status": "pending",
+      "payment_status": "paid",
+      "total": 1234,
+      "subtotal": 1234
+    },
+    "payment": {
+      "id": 1,
+      "order_id": 1,
+      "method": "card",
+      "status": "paid",
+      "amount": 1234
+    },
+    "line": {
+      "order_id": 1,
+      "item_id": 1,
+      "qty": 1,
+      "unit_price": 1234,
+      "line_total": 1234
+    },
+    "stock": {
+      "quantity": 1,
+      "reserved": 0
+    },
+    "reservation": {
+      "order_id": 1,
+      "item_id": 1,
+      "quantity": 1,
+      "status": "consumed"
+    },
+    "receipt": {
+      "order_id": 1,
+      "status": "consumed"
+    },
+    "movements": [
+      {
+        "type": "consumption",
+        "count": 1,
+        "quantity": -1
+      },
+      {
+        "type": "reservation",
+        "count": 1,
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "orderCount": 1,
+    "paymentCount": 1,
+    "stock": {
+      "quantity": 1,
+      "reserved": 0
+    },
+    "movementCount": 1,
+    "receipt": {
+      "order_id": 1,
+      "status": "consumed"
+    }
+  }
+]

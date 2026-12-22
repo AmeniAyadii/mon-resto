@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-02",
+  "status": "PASS",
+  "durationMs": 3989,
+  "tests": [
+    {
+      "name": "TEST-02 — Vérifier l’affichage des produits indisponibles",
+      "status": "PASS",
+      "durationMs": 1100,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:44:39.333Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Produit épuisé visible, ajout désactivé, refus API et panier inchangé.",
+  "artifacts": [
+    "screenshots/xray-screenshot-produit-epuise-catalogue.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

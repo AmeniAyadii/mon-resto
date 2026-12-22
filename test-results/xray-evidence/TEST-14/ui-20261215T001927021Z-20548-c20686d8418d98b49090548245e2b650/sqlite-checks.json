@@ -1,0 +1,17 @@
+[
+  {
+    "order": {
+      "order_type": "pickup",
+      "payment_method": "cash",
+      "payment_status": "pending",
+      "delivery_fee": 0,
+      "total": 1234
+    },
+    "payment": {
+      "order_id": 1,
+      "method": "cash",
+      "status": "pending",
+      "amount": 1234
+    }
+  }
+]

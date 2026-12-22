@@ -1,0 +1,87 @@
+{
+  "auditDate": "2026-12-13",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "runMode": "Each scenario executed separately through test/e2e/run-isolated.js with a new temporary SQLite database and Express server.",
+  "scenarios": [
+    {
+      "scenario": "TEST-08",
+      "xrayCase": "SCRUM-32",
+      "status": "PASS",
+      "xrayCoverage": "PARTIAL",
+      "runId": "ui-20261213T150737710Z-15312",
+      "durationMs": 11858,
+      "playwrightDurationMs": 5118,
+      "screenshot": "TEST-08/ui-20261213T150737710Z-15312/screenshots/xray-screenshot-reclamation-creee-confirmation.png",
+      "assertions": [
+        "Anonymous route navigation redirects to login; customer opens a delivered order from order history.",
+        "Complaint form labels, required/minimum-length constraints, valid form state and no POST for an empty form are checked.",
+        "Valid submission returns HTTP 201 and displays the open confirmation; a read-only SQLite query confirms one complaint with matching order/category/description/status.",
+        "Repeating the same submission returns HTTP 409, displays the duplicate error, and leaves the complaint count at one."
+      ],
+      "http": { "creation": 201, "duplicate": 409 },
+      "sqlite": "Read-only: count 0 before; one matching complaint after; count remains 1 after duplicate attempt.",
+      "diagnostics": { "pageErrors": 0, "serverErrors": 0, "externalResourceFailures": true, "expected409ConsoleMessage": true },
+      "isolation": { "verified": true, "serverStopped": true, "temporaryDirectoryRemoved": true }
+    },
+    {
+      "scenario": "TEST-09",
+      "xrayCase": "SCRUM-33",
+      "status": "PASS",
+      "xrayCoverage": "PARTIAL",
+      "runId": "ui-20261213T150904486Z-16688",
+      "durationMs": 10192,
+      "playwrightDurationMs": 2757,
+      "screenshot": "TEST-09/ui-20261213T150904486Z-16688/screenshots/xray-screenshot-profil-second-client-isole.png",
+      "assertions": [
+        "Anonymous navigation to the customer profile is redirected to login.",
+        "Two synthetic accounts are present in the temporary DB; browser login shows each account's own name/contact fields and never the other account's values.",
+        "The second profile screenshot is retained with email/phone inputs masked by the existing evidence helper."
+      ],
+      "http": { "login": 200, "profile": 200 },
+      "sqlite": "Read-only: exactly two synthetic TEST-09 customer fixtures are present; no profile data is exported.",
+      "diagnostics": { "pageErrors": 0, "serverErrors": 0, "externalResourceFailures": true },
+      "isolation": { "verified": true, "serverStopped": true, "temporaryDirectoryRemoved": true }
+    },
+    {
+      "scenario": "TEST-10",
+      "xrayCase": "SCRUM-34",
+      "status": "PASS",
+      "xrayCoverage": "PARTIAL",
+      "runId": "ui-20261213T150756332Z-8700",
+      "durationMs": 10326,
+      "playwrightDurationMs": 3256,
+      "screenshot": "TEST-10/ui-20261213T150756332Z-8700/screenshots/xray-screenshot-text-to-sql-mock-et-sql-valide.png",
+      "assertions": [
+        "Anonymous navigation to admin Questions SQL is redirected to login; the logged-in synthetic administrator sees the real page.",
+        "The UI's read-only and 100-row-limit guidance is visible; an underlength question fails native form validation without an API POST.",
+        "A hostile-looking question is sent to the local Mock provider; the returned SQL is the fixed parameterized SELECT, the result and validated SQL render in the UI, and SQLite table counts are unchanged."
+      ],
+      "http": { "mockQuery": 200 },
+      "sqlite": "Read-only: orders/users/items row counts are equal before and after the Mock query.",
+      "provider": "mock",
+      "diagnostics": { "pageErrors": 0, "serverErrors": 0, "externalResourceFailures": true },
+      "isolation": { "verified": true, "serverStopped": true, "temporaryDirectoryRemoved": true }
+    }
+  ],
+  "targetedBackend": [
+    { "command": "node --test test/complaints.test.js", "passed": 6, "failed": 0 },
+    { "command": "node --test test/profileSecurity.test.js", "passed": 5, "failed": 0 },
+    { "command": "node --test test/textToSql.test.js", "passed": 4, "failed": 0 }
+  ],
+  "fullBackend": { "command": "npm.cmd test", "passed": 45, "failed": 0 },
+  "historicalFailedAttempts": [
+    { "scenario": "TEST-09", "runId": "ui-20261213T150221708Z-33272", "cause": "The test incorrectly expected the application to return directly to the login form after logout; test-only flow corrected.", "isolationAndCleanup": "verified" },
+    { "scenario": "TEST-10", "runId": "ui-20261213T150320969Z-21256", "cause": "The test chained login after logout and the SPA did not reach the assumed login state; test changed to begin at protected route anonymously.", "isolationAndCleanup": "verified" }
+  ],
+  "limitations": [
+    "TEST-08 has no UI list/history for retrieving a previously created complaint; the UI confirms submission and the temporary DB proves the record.",
+    "TEST-09 has no profile-by-ID UI route to attempt; direct URL access to another user's profile is not a supported page. Profile edit/password UI is not covered by this new scenario.",
+    "TEST-10 uses the local Mock provider, not a real LLM. The hostile question is bound as data and yields the Mock's safe fixed SELECT; it does not prove that a live LLM cannot emit a malicious candidate. AST allowlist/mutation tests remain backend-only.",
+    "External Google Fonts and remote images are blocked by CSP/network restrictions in Chromium; these produce console/resource diagnostics but no page JavaScript errors, API network failures, or server errors.",
+    "Playwright failure traces from the two corrected first attempts were inside the runner's temporary directory and were not retained; the failed run summaries/screenshots remain as separate evidence folders."
+  ],
+  "xrayStatusesChanged": false,
+  "gitCommitOrPush": false,
+  "productionDatabaseUsed": false
+}

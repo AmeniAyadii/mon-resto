@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-07",
+  "status": "PASS",
+  "durationMs": 10123,
+  "tests": [
+    {
+      "name": "TEST-07 — Consulter et sécuriser l’historique des commandes",
+      "status": "PASS",
+      "durationMs": 3682,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-13T13:45:22.869Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Historique client, statuts/acteurs/horodatages, état vide et isolation inter-clients.",
+  "artifacts": [
+    "screenshots/xray-screenshot-historique-statuts-commande.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}

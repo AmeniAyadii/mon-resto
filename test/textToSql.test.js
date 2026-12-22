@@ -158,3 +158,697 @@ test('route Text-to-SQL réservée à un administrateur et utilisable sans clé 
   assert.equal(apiDb.prepare('SELECT COUNT(*) AS n FROM orders').get().n, beforeOrders);
   assert.equal((await request('/admin/ai/text-to-sql', { method: 'POST', headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'abc' }) })).status, 400);
 });
+
+test('erreurs OpenAI 401/403 mappées en 502 sans casser 400, 401, 403 et 504', async () => {
+  const request = (url, options = {}) => fetch(`${apiBase}${url}`, options);
+  async function login(email, password) {
+    const response = await request('/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+    return (await response.json()).token;
+  }
+  const adminToken = await login(process.env.ADMIN_EMAIL || 'admin@mon-resto.local', process.env.ADMIN_PASSWORD || 'Admin123!');
+  const customerToken = await login('client@mon-resto.local', 'Client123!');
+
+  // 401 sans token et 403 avec token client
+  assert.equal((await request('/admin/ai/text-to-sql', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ?' }) })).status, 401);
+  assert.equal((await request('/admin/ai/text-to-sql', { method: 'POST', headers: { Authorization: `Bearer ${customerToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ?' }) })).status, 403);
+
+  const priorProvider = process.env.TEXT_TO_SQL_PROVIDER;
+  const priorKey = process.env.OPENAI_API_KEY;
+  const realFetch = globalThis.fetch;
+  let openAiMockMode = '401';
+
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('api.openai.com')) {
+      if (openAiMockMode === '401') {
+        return new Response(JSON.stringify({ error: { message: 'Incorrect API key', type: 'invalid_request_error' } }), { status: 401, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (openAiMockMode === '403') {
+        return new Response(JSON.stringify({ error: { message: 'Forbidden', type: 'permission_error' } }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (openAiMockMode === '429') {
+        return new Response(JSON.stringify({ error: { message: 'Rate limit exceeded', type: 'rate_limit_error' } }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (openAiMockMode === '500') {
+        return new Response(JSON.stringify({ error: { message: 'OpenAI server error', type: 'server_error' } }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (openAiMockMode === 'bad_sql') {
+        return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ sql: 'DELETE FROM orders LIMIT 1', parameters: [] }) } }] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    return realFetch(url, opts);
+  };
+
+  try {
+    process.env.TEXT_TO_SQL_PROVIDER = 'openai';
+    process.env.OPENAI_API_KEY = 'sk-test-simulated-key';
+
+    // OpenAI 401 -> 502 (jamais 401)
+    openAiMockMode = '401';
+    const res401 = await request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ce mois-ci ?' }),
+    });
+    assert.equal(res401.status, 502);
+    const body401 = await res401.json();
+    assert.match(body401.error, /indisponible|refusée/i);
+    assert.doesNotMatch(body401.error, /sk-test-simulated-key/);
+
+    // OpenAI 403 -> 502 (jamais 403)
+    openAiMockMode = '403';
+    const res403 = await request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ce mois-ci ?' }),
+    });
+    assert.equal(res403.status, 502);
+
+    // OpenAI 429 -> 502
+    openAiMockMode = '429';
+    const res429 = await request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ce mois-ci ?' }),
+    });
+    assert.equal(res429.status, 502);
+
+    // OpenAI 500 -> 502
+    openAiMockMode = '500';
+    const res500 = await request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ce mois-ci ?' }),
+    });
+    assert.equal(res500.status, 502);
+
+    // SQL refusé par policy.js -> 400
+    openAiMockMode = 'bad_sql';
+    const res400 = await request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ce mois-ci ?' }),
+    });
+    assert.equal(res400.status, 400);
+
+    // Timeout 504 préservé via le routeur
+    const express = require('express');
+    const http = require('node:http');
+    const llmPath = require.resolve('../server/lib/textToSql/llm');
+    const executorPath = require.resolve('../server/lib/textToSql/executor');
+    const routePath = require.resolve('../server/routes/textToSql');
+    const savedLlm = require.cache[llmPath];
+    const savedExec = require.cache[executorPath];
+    const savedRoute = require.cache[routePath];
+    delete require.cache[routePath];
+    require.cache[llmPath] = { id: llmPath, filename: llmPath, loaded: true, exports: { generateSql: async () => ({ sql: 'SELECT 1 AS ok LIMIT 1', parameters: {}, provider: 'mock' }) } };
+    require.cache[executorPath] = { id: executorPath, filename: executorPath, loaded: true, exports: { queryReadOnly: async () => { const e = new Error('Délai maximal d’exécution SQL dépassé.'); e.status = 504; throw e; } } };
+    const { router: isolatedRouter } = require('../server/routes/textToSql');
+    const miniApp = express();
+    miniApp.use(express.json());
+    miniApp.use((req, _res, next) => { req.user = { id: 1, role: 'admin' }; next(); });
+    miniApp.use('/', isolatedRouter);
+    const miniSrv = http.createServer(miniApp);
+    await new Promise((r) => miniSrv.listen(0, '127.0.0.1', r));
+    try {
+      const res504 = await realFetch(`http://127.0.0.1:${miniSrv.address().port}/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: 'Quels sont les produits les plus vendus ?' }),
+      });
+      assert.equal(res504.status, 504);
+    } finally {
+      miniSrv.close();
+      delete require.cache[routePath];
+      if (savedLlm) require.cache[llmPath] = savedLlm;
+      if (savedExec) require.cache[executorPath] = savedExec;
+      if (savedRoute) require.cache[routePath] = savedRoute;
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.TEXT_TO_SQL_PROVIDER = priorProvider;
+    if (priorKey == null) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = priorKey;
+  }
+});
+
+test('fournisseur Ollama : succès, extraction paramètres, erreurs et sécurité SQL', async () => {
+  const request = (url, options = {}) => fetch(`${apiBase}${url}`, options);
+  const loginRes = await request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: process.env.ADMIN_EMAIL || 'admin@mon-resto.local', password: process.env.ADMIN_PASSWORD || 'Admin123!' }),
+  });
+  const adminToken = (await loginRes.json()).token;
+
+  const priorProvider = process.env.TEXT_TO_SQL_PROVIDER;
+  const priorKey = process.env.OPENAI_API_KEY;
+  const priorOllamaUrl = process.env.OLLAMA_BASE_URL;
+  const priorOllamaModel = process.env.OLLAMA_MODEL;
+  const realFetch = globalThis.fetch;
+  let mode = 'ok';
+  let openAiCalled = false;
+
+  globalThis.fetch = async (url, opts) => {
+    const u = String(url);
+    if (u.includes('api.openai.com')) {
+      openAiCalled = true;
+      throw new Error('OpenAI ne doit pas être appelé en mode ollama');
+    }
+    if (u.includes('/api/chat')) {
+      if (mode === 'ok') {
+        return new Response(JSON.stringify({
+          message: {
+            role: 'assistant',
+            content: JSON.stringify({
+              sql: 'SELECT i.name, i.price FROM items i WHERE i.available = :avail ORDER BY i.name LIMIT 10',
+              parameters: [{ name: 'avail', value: 1 }],
+            }),
+          },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'invalid_json') {
+        return new Response(JSON.stringify({ message: { content: 'not valid json {' } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'empty') {
+        return new Response(JSON.stringify({ message: { content: '   ' } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'conn_refused') {
+        const e = new TypeError('fetch failed');
+        e.cause = { code: 'ECONNREFUSED' };
+        throw e;
+      }
+      if (mode === 'timeout') {
+        const e = new Error('The operation timed out');
+        e.name = 'TimeoutError';
+        throw e;
+      }
+      if (mode === 'missing_model') {
+        return new Response(JSON.stringify({ error: "model 'missing:model' not found" }), { status: 404, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'http_500') {
+        return new Response(JSON.stringify({ error: 'internal ollama error' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'sqli_multi') {
+        return new Response(JSON.stringify({
+          message: { content: JSON.stringify({ sql: 'SELECT i.name FROM items i LIMIT 5; DROP TABLE orders;', parameters: [] }) },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'write_insert') {
+        return new Response(JSON.stringify({
+          message: { content: JSON.stringify({ sql: "INSERT INTO categories(name) VALUES ('hack')", parameters: [] }) },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'write_update') {
+        return new Response(JSON.stringify({
+          message: { content: JSON.stringify({ sql: 'UPDATE items SET price = 1', parameters: [] }) },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'write_delete') {
+        return new Response(JSON.stringify({
+          message: { content: JSON.stringify({ sql: 'DELETE FROM orders', parameters: [] }) },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (mode === 'write_drop') {
+        return new Response(JSON.stringify({
+          message: { content: JSON.stringify({ sql: 'DROP TABLE items', parameters: [] }) },
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+    }
+    return realFetch(url, opts);
+  };
+
+  try {
+    process.env.TEXT_TO_SQL_PROVIDER = 'ollama';
+    delete process.env.OPENAI_API_KEY;
+    process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:11434';
+    process.env.OLLAMA_MODEL = 'qwen2.5-coder:3b';
+
+    const ask = (question = 'Quels articles sont disponibles ?') => request('/admin/ai/text-to-sql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${adminToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+
+    // 1 & 2. Succès Ollama bout-en-bout + extraction SQL/paramètres sans clé OpenAI
+    mode = 'ok';
+    const okRes = await ask();
+    assert.equal(okRes.status, 200);
+    const okBody = await okRes.json();
+    assert.equal(okBody.provider, 'ollama');
+    assert.ok(Array.isArray(okBody.rows) && okBody.rows.length > 0);
+    assert.equal(openAiCalled, false);
+
+    // 5. Connexion Ollama indisponible -> 502 via la route
+    mode = 'conn_refused';
+    assert.equal((await ask()).status, 502);
+
+    // Extraction directe via generateSql
+    mode = 'ok';
+    const direct = await generateSql('Liste des articles', { env: process.env });
+    assert.equal(direct.provider, 'ollama');
+    assert.deepEqual(direct.parameters, { avail: 1 });
+
+    // 3, 4, 7, 8. JSON invalide, réponse vide, modèle absent, erreur HTTP -> rejet 502
+    for (const errMode of ['invalid_json', 'empty', 'missing_model', 'http_500']) {
+      mode = errMode;
+      await assert.rejects(() => generateSql('Question test', { env: process.env }), (err) => {
+        if (errMode === 'invalid_json') return /JSON invalide/i.test(err.message);
+        return err.status === 502;
+      });
+    }
+
+    // 6. Timeout -> statut 504
+    mode = 'timeout';
+    await assert.rejects(() => generateSql('Question test', { env: process.env }), (err) => err.status === 504);
+
+    // 9 & 10. SQLi & INSERT/UPDATE/DELETE/DROP générés par le LLM -> rejetés 400 par policy.js
+    for (const badMode of ['sqli_multi', 'write_insert', 'write_update', 'write_delete', 'write_drop']) {
+      mode = badMode;
+      const cand = await generateSql('Question test', { env: process.env });
+      assert.throws(() => validateCandidate(cand), (err) => err.status === 400, `Mode ${badMode} devrait être rejeté avec 400`);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    process.env.TEXT_TO_SQL_PROVIDER = priorProvider;
+    if (priorKey == null) delete process.env.OPENAI_API_KEY; else process.env.OPENAI_API_KEY = priorKey;
+    if (priorOllamaUrl == null) delete process.env.OLLAMA_BASE_URL; else process.env.OLLAMA_BASE_URL = priorOllamaUrl;
+    if (priorOllamaModel == null) delete process.env.OLLAMA_MODEL; else process.env.OLLAMA_MODEL = priorOllamaModel;
+  }
+});
+
+test('paramètres nommés Ollama : filtres texte, dates, statut, rejets et question mensuelle', async () => {
+  const realFetch = globalThis.fetch;
+  let mockPayload = null;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('/api/chat')) {
+      return new Response(JSON.stringify({ message: { content: JSON.stringify(mockPayload) } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return realFetch(url, opts);
+  };
+
+  const env = { TEXT_TO_SQL_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen2.5-coder:3b' };
+  try {
+    // 1. Filtre texte avec paramètre nommé
+    mockPayload = {
+      sql: 'SELECT i.id, i.name, i.price FROM items i WHERE i.name = :name LIMIT 10',
+      parameters: [{ name: 'name', value: 'Margherita' }],
+    };
+    const c1 = validateCandidate(await generateSql('Prix de Margherita ?', { env }));
+    assert.deepEqual(c1.parameters, { name: 'Margherita' });
+
+    // 2. Plusieurs filtres texte avec plusieurs paramètres nommés
+    mockPayload = {
+      sql: 'SELECT i.name, c.name AS category_name FROM items i JOIN categories c ON c.id = i.category_id WHERE c.name = :category AND i.name = :item LIMIT 10',
+      parameters: [{ name: 'category', value: 'Pizzas' }, { name: 'item', value: 'Margherita' }],
+    };
+    const c2 = validateCandidate(await generateSql('Margherita dans Pizzas ?', { env }));
+    assert.deepEqual(c2.parameters, { category: 'Pizzas', item: 'Margherita' });
+
+    // 3 & 4 & 11. Question exacte "Quels sont les produits les plus vendus ce mois-ci ?" avec plage de dates + statuts nommés
+    mockPayload = {
+      sql: 'SELECT i.name, SUM(ol.qty) AS total_qty FROM order_lines ol JOIN orders o ON o.id = ol.order_id JOIN items i ON i.id = ol.item_id WHERE o.status = :status AND o.payment_status = :payment_status AND date(o.created_at) BETWEEN :from AND :to GROUP BY i.id, i.name ORDER BY total_qty DESC LIMIT 20',
+      parameters: [
+        { name: 'status', value: 'delivered' },
+        { name: 'payment_status', value: 'paid' },
+        { name: 'from', value: '2026-12-01' },
+        { name: 'to', value: '2026-12-22' },
+      ],
+    };
+    const cMonthly = validateCandidate(await generateSql('Quels sont les produits les plus vendus ce mois-ci ?', { env }));
+    assert.deepEqual(cMonthly.parameters, { status: 'delivered', payment_status: 'paid', from: '2026-12-01', to: '2026-12-22' });
+
+    // 5. Paramètre manquant -> rejet 400
+    mockPayload = {
+      sql: 'SELECT o.id FROM orders o WHERE o.status = :status LIMIT 10',
+      parameters: [],
+    };
+    const cMissing = await generateSql('Commandes ?', { env });
+    assert.throws(() => validateCandidate(cMissing), (err) => err.status === 400 && /correspondent pas|manquant/i.test(err.message));
+
+    // 6. Paramètre inutilisé / incohérent -> rejet 400
+    mockPayload = {
+      sql: 'SELECT o.id FROM orders o WHERE o.status = :status LIMIT 10',
+      parameters: [{ name: 'other', value: 'delivered' }],
+    };
+    const cMismatch = await generateSql('Commandes ?', { env });
+    assert.throws(() => validateCandidate(cMismatch), (err) => err.status === 400);
+
+    // 7. Littéral texte direct dans SQL -> rejet 400 ("Les valeurs texte doivent utiliser des paramètres nommés")
+    mockPayload = {
+      sql: "SELECT o.id FROM orders o WHERE o.status = 'delivered' LIMIT 10",
+      parameters: [],
+    };
+    const cLiteral = await generateSql('Commandes livrées ?', { env });
+    assert.throws(() => validateCandidate(cLiteral), (err) => err.status === 400 && /paramètres nommés/i.test(err.message));
+
+    // 8. Tentative d'injection SQL via valeur de paramètre ou SQL brut -> bloquée
+    mockPayload = {
+      sql: 'SELECT i.name FROM items i WHERE i.name = :name LIMIT 10',
+      parameters: [{ name: 'name', value: "'; DROP TABLE orders; --" }],
+    };
+    const cSqliParam = validateCandidate(await generateSql('Test sqli ?', { env }));
+    assert.deepEqual(await queryReadOnly(cSqliParam, { dbFile: queryDbFile }), []);
+
+    // 9. Question hors périmètre (ex: stock) -> refus propre 400 exposé sans requête approximative
+    mockPayload = { unsupported: 'Les données de stock ne sont pas prises en charge dans Questions SQL.' };
+    await assert.rejects(
+      () => generateSql('Quel est le stock actuel par article ?', { env }),
+      (err) => err.status === 400 && err.expose === true && /stock/i.test(err.message),
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('résolution des alias et sécurité AST dans policy.js', () => {
+  // Cas valides avec alias
+  const ok1 = validateCandidate({ sql: 'SELECT o.status FROM orders o LIMIT 10', parameters: {} });
+  assert.deepEqual(ok1.columns, ['status']);
+
+  const ok2 = validateCandidate({ sql: 'SELECT o.payment_status FROM orders AS o LIMIT 10', parameters: {} });
+  assert.deepEqual(ok2.columns, ['payment_status']);
+
+  const ok3 = validateCandidate({
+    sql: 'SELECT o.id, ol.qty FROM orders o JOIN order_lines ol ON ol.order_id = o.id WHERE o.status = :status LIMIT 10',
+    parameters: { status: 'delivered' },
+  });
+  assert.deepEqual(ok3.columns, ['id', 'qty']);
+
+  const ok4 = validateCandidate({
+    sql: 'WITH paid_orders AS (SELECT o.id, o.total FROM orders o WHERE o.payment_status = :paid LIMIT 50) SELECT po.id, po.total FROM paid_orders po LIMIT 10',
+    parameters: { paid: 'paid' },
+  });
+  assert.deepEqual(ok4.columns, ['id', 'total']);
+
+  // Cas refusés
+  assert.throws(() => validateCandidate({ sql: 'SELECT o.password FROM orders o LIMIT 10', parameters: {} }), (e) => e.status === 400);
+  assert.throws(() => validateCandidate({ sql: 'SELECT u.email FROM users u LIMIT 10', parameters: {} }), (e) => e.status === 400);
+  assert.throws(() => validateCandidate({ sql: 'SELECT o.status FROM order_lines ol LIMIT 10', parameters: {} }), (e) => e.status === 400 && /o\.status/.test(e.message));
+  assert.throws(() => validateCandidate({ sql: 'SELECT id FROM orders o JOIN order_lines ol ON ol.order_id = o.id LIMIT 10', parameters: {} }), (e) => e.status === 400 && /ambiguë/i.test(e.message));
+  assert.throws(() => validateCandidate({ sql: "SELECT o.status FROM orders o WHERE o.status = 'delivered' LIMIT 10", parameters: {} }), (e) => e.status === 400 && /paramètres nommés/i.test(e.message));
+  assert.throws(() => validateCandidate({ sql: 'SELECT o.status FROM orders o', parameters: {} }), (e) => e.status === 400);
+  assert.throws(() => validateCandidate({ sql: 'SELECT o.status FROM orders o LIMIT 101', parameters: {} }), (e) => e.status === 400);
+  for (const stmt of [
+    "INSERT INTO orders(status) VALUES ('x')",
+    "UPDATE orders SET status = 'x'",
+    'DELETE FROM orders',
+    'DROP TABLE orders',
+  ]) {
+    assert.throws(() => validateCandidate({ sql: stmt, parameters: {} }), (e) => e.status === 400);
+  }
+});
+
+test('correction automatique contrôlée (1 tentative max) pour Ollama', async () => {
+  const { runTextToSqlPipeline } = require('../server/routes/textToSql');
+  const ollamaEnv = { TEXT_TO_SQL_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen2.5-coder:3b' };
+
+  // 1. Première requête valide : une seule génération
+  let calls1 = 0;
+  const r1 = await runTextToSqlPipeline('Articles ?', {
+    env: ollamaEnv,
+    generate: async () => {
+      calls1++;
+      return { sql: 'SELECT i.name FROM items i LIMIT 5', parameters: {}, provider: 'ollama' };
+    },
+    execute: (cand) => queryReadOnly(cand, { dbFile: queryDbFile }),
+  });
+  assert.equal(calls1, 1);
+  assert.ok(r1.rows.length > 0);
+
+  // 2. Première requête invalide (o.status sans JOIN orders o), deuxième valide -> succès
+  let calls2 = 0;
+  let capturedRepair = null;
+  const r2 = await runTextToSqlPipeline('Quels sont les produits les plus vendus ce mois-ci ?', {
+    env: ollamaEnv,
+    generate: async (_q, opts = {}) => {
+      calls2++;
+      if (calls2 === 1) {
+        return {
+          sql: 'SELECT i.name, SUM(ol.qty) AS total_qty FROM order_lines ol JOIN items i ON i.id = ol.item_id WHERE o.status = :status LIMIT 20',
+          parameters: { status: 'delivered' },
+          provider: 'ollama',
+        };
+      }
+      capturedRepair = opts.repairContext;
+      return {
+        sql: 'SELECT i.name, SUM(ol.qty) AS total_qty FROM order_lines ol JOIN orders o ON o.id = ol.order_id JOIN items i ON i.id = ol.item_id WHERE o.status = :status GROUP BY i.id, i.name LIMIT 20',
+        parameters: { status: 'delivered' },
+        provider: 'ollama',
+      };
+    },
+    execute: (cand) => queryReadOnly(cand, { dbFile: queryDbFile }),
+  });
+  assert.equal(calls2, 2);
+  assert.match(capturedRepair.validationError, /o\.status/);
+  assert.ok(r2.rows.length > 0);
+
+  // 3 & 5. Deux requêtes invalides (alias inexistant persistant) -> refus 400 sans exécution
+  let calls3 = 0;
+  let executed3 = false;
+  await assert.rejects(
+    () => runTextToSqlPipeline('Question ?', {
+      env: ollamaEnv,
+      generate: async () => {
+        calls3++;
+        return { sql: 'SELECT o.status FROM order_lines ol LIMIT 10', parameters: {}, provider: 'ollama' };
+      },
+      execute: () => { executed3 = true; return []; },
+    }),
+    (e) => e.status === 400 && /o\.status/.test(e.message),
+  );
+  assert.equal(calls3, 2);
+  assert.equal(executed3, false);
+
+  // 4. Tentative de correction contenant DROP -> refus 400 (et jamais de réparation sur DROP initial)
+  let executed4 = false;
+  await assert.rejects(
+    () => runTextToSqlPipeline('Question ?', {
+      env: ollamaEnv,
+      generate: async (_q, opts = {}) => {
+        if (!opts.repairContext) return { sql: 'SELECT o.status FROM order_lines ol LIMIT 10', parameters: {}, provider: 'ollama' };
+        return { sql: 'DROP TABLE orders', parameters: {}, provider: 'ollama' };
+      },
+      execute: () => { executed4 = true; return []; },
+    }),
+    (e) => e.status === 400,
+  );
+  assert.equal(executed4, false);
+
+  // 6. Paramètres nommés manquants -> refus 400 après échec de réparation
+  await assert.rejects(
+    () => runTextToSqlPipeline('Question ?', {
+      env: ollamaEnv,
+      generate: async () => ({ sql: 'SELECT o.id FROM orders o WHERE o.status = :status LIMIT 10', parameters: {}, provider: 'ollama' }),
+      execute: () => [],
+    }),
+    (e) => e.status === 400,
+  );
+
+  // 7. Limite supérieure à 100 -> refus 400
+  await assert.rejects(
+    () => runTextToSqlPipeline('Question ?', {
+      env: ollamaEnv,
+      generate: async () => ({ sql: 'SELECT o.id FROM orders o LIMIT 150', parameters: {}, provider: 'ollama' }),
+      execute: () => [],
+    }),
+    (e) => e.status === 400 && /LIMIT/i.test(e.message),
+  );
+
+  // 8. Erreur réseau Ollama -> statut 502 (pas de boucle de réparation)
+  let calls8 = 0;
+  await assert.rejects(
+    () => runTextToSqlPipeline('Question ?', {
+      env: ollamaEnv,
+      generate: async () => {
+        calls8++;
+        const e = new Error('Service Ollama inaccessible.');
+        e.status = 502;
+        throw e;
+      },
+      execute: () => [],
+    }),
+    (e) => e.status === 502,
+  );
+  assert.equal(calls8, 1);
+});
+
+test('agrégations globales Text-to-SQL : COUNT(*), SUM(...), paramètres, LIMIT et sécurité', async () => {
+  const { runTextToSqlPipeline } = require('../server/routes/textToSql');
+  const ollamaEnv = { TEXT_TO_SQL_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen2.5-coder:3b' };
+
+  // 1. COUNT(*) avec LIMIT 1
+  const rCount = await runTextToSqlPipeline('Combien de commandes ?', {
+    env: ollamaEnv,
+    generate: async () => ({ sql: 'SELECT COUNT(*) AS order_count FROM orders o LIMIT 1', parameters: {}, provider: 'ollama' }),
+    execute: (cand) => queryReadOnly(cand, { dbFile: queryDbFile }),
+  });
+  assert.equal(rCount.rows[0].order_count, 5);
+
+  // 2 & 3. SUM(...) avec LIMIT 1 et paramètre nommé
+  const rSum = await runTextToSqlPipeline('CA non annulé ?', {
+    env: ollamaEnv,
+    generate: async () => ({
+      sql: 'SELECT COALESCE(SUM(o.total), 0) AS revenue FROM orders o WHERE o.status <> :cancelled LIMIT 1',
+      parameters: { cancelled: 'cancelled' },
+      provider: 'ollama',
+    }),
+    execute: (cand) => queryReadOnly(cand, { dbFile: queryDbFile }),
+  });
+  assert.equal(rSum.rows[0].revenue, 11500);
+
+  // 4. Paramètre manquant -> 400
+  assert.throws(
+    () => validateCandidate({ sql: 'SELECT COALESCE(SUM(o.total), 0) AS revenue FROM orders o WHERE o.status <> :cancelled LIMIT 1', parameters: {} }),
+    (e) => e.status === 400,
+  );
+
+  // 5. Paramètre supplémentaire inutilisé -> 400
+  assert.throws(
+    () => validateCandidate({ sql: 'SELECT COUNT(*) AS order_count FROM orders o LIMIT 1', parameters: { extra: 'x' } }),
+    (e) => e.status === 400 && /correspondent pas/i.test(e.message),
+  );
+
+  // 6. Agrégation sans LIMIT -> rejetée par policy.js et réparable en 1 tentative max
+  assert.throws(
+    () => validateCandidate({ sql: 'SELECT COUNT(*) AS order_count FROM orders o', parameters: {} }),
+    (e) => e.status === 400 && /LIMIT/i.test(e.message),
+  );
+  let repairCalls = 0;
+  let capturedPrevParams = null;
+  const rRepaired = await runTextToSqlPipeline('CA non annulé ?', {
+    env: ollamaEnv,
+    generate: async (_q, opts = {}) => {
+      repairCalls++;
+      if (!opts.repairContext) {
+        return { sql: 'SELECT SUM(o.total) AS revenue FROM orders o WHERE o.status <> :cancelled', parameters: { cancelled: 'cancelled' }, provider: 'ollama' };
+      }
+      capturedPrevParams = opts.repairContext.previousParameters;
+      return { sql: 'SELECT COALESCE(SUM(o.total), 0) AS revenue FROM orders o WHERE o.status <> :cancelled LIMIT 1', parameters: opts.repairContext.previousParameters, provider: 'ollama' };
+    },
+    execute: (cand) => queryReadOnly(cand, { dbFile: queryDbFile }),
+  });
+  assert.equal(repairCalls, 2);
+  assert.deepEqual(capturedPrevParams, { cancelled: 'cancelled' });
+  assert.equal(rRepaired.rows[0].revenue, 11500);
+
+  // 7. Tentative d'injection SQL dans une agrégation -> rejetée 400
+  assert.throws(
+    () => validateCandidate({ sql: 'SELECT COUNT(*) AS order_count FROM orders o LIMIT 1; DROP TABLE orders;', parameters: {} }),
+    (e) => e.status === 400,
+  );
+
+  // 8. Deux générations invalides consécutives -> arrêt strict après 1 seule tentative de réparation (2 appels max)
+  let doubleFailCalls = 0;
+  let doubleFailExecuted = false;
+  await assert.rejects(
+    () => runTextToSqlPipeline('CA ?', {
+      env: ollamaEnv,
+      generate: async () => {
+        doubleFailCalls++;
+        return { sql: 'SELECT SUM(o.total) AS revenue FROM orders o', parameters: {}, provider: 'ollama' };
+      },
+      execute: () => { doubleFailExecuted = true; return []; },
+    }),
+    (e) => e.status === 400 && /LIMIT/i.test(e.message),
+  );
+  assert.equal(doubleFailCalls, 2);
+  assert.equal(doubleFailExecuted, false);
+});
+
+test('stock dans Text-to-SQL : consultation autorisée et contrôles de sécurité', async () => {
+  const { runTextToSqlPipeline } = require('../server/routes/textToSql');
+  const ollamaEnv = { TEXT_TO_SQL_PROVIDER: 'ollama', OLLAMA_BASE_URL: 'http://127.0.0.1:11434', OLLAMA_MODEL: 'qwen2.5-coder:3b' };
+
+  // Base témoin isolée avec table stock
+  const stockDbFile = path.join(tempDir, 'stock-witness.sqlite');
+  const sdb = new DatabaseSync(stockDbFile);
+  sdb.exec(`CREATE TABLE categories(id INTEGER PRIMARY KEY, name TEXT);
+    CREATE TABLE items(id INTEGER PRIMARY KEY, category_id INTEGER, name TEXT, price INTEGER, available INTEGER);
+    CREATE TABLE stock(item_id INTEGER PRIMARY KEY, quantity INTEGER, reserved INTEGER, low_stock_threshold INTEGER, updated_at TEXT);`);
+  sdb.prepare('INSERT INTO categories VALUES(?, ?)').run(1, 'Pizzas');
+  sdb.prepare('INSERT INTO categories VALUES(?, ?)').run(2, 'Boissons');
+  sdb.prepare('INSERT INTO items VALUES(?, ?, ?, ?, ?)').run(1, 1, 'Margherita', 1200, 1);
+  sdb.prepare('INSERT INTO items VALUES(?, ?, ?, ?, ?)').run(2, 2, 'Limonade maison', 400, 1);
+  sdb.prepare('INSERT INTO items VALUES(?, ?, ?, ?, ?)').run(3, 1, 'Classic', 1400, 1);
+  sdb.prepare("INSERT INTO stock VALUES(?, ?, ?, ?, '2026-12-22')").run(1, 12, 2, 5);
+  sdb.prepare("INSERT INTO stock VALUES(?, ?, ?, ?, '2026-12-22')").run(2, 3, 3, 5);
+  sdb.prepare("INSERT INTO stock VALUES(?, ?, ?, ?, '2026-12-22')").run(3, 4, 1, 5);
+  sdb.close();
+
+  // 1. Stock actuel par article
+  const r1 = await runTextToSqlPipeline('Quel est le stock actuel par article ?', {
+    env: ollamaEnv,
+    generate: async () => ({
+      sql: 'SELECT i.name, s.quantity, s.reserved, (s.quantity - s.reserved) AS available_stock FROM stock s JOIN items i ON i.id = s.item_id ORDER BY available_stock ASC, i.name ASC LIMIT 50',
+      parameters: {},
+      provider: 'ollama',
+    }),
+    execute: (cand) => queryReadOnly(cand, { dbFile: stockDbFile }),
+  });
+  assert.equal(r1.rows.length, 3);
+  assert.equal(r1.rows[0].name, 'Limonade maison');
+  assert.equal(r1.rows[0].available_stock, 0);
+
+  // 2. Articles en rupture de stock
+  const r2 = await runTextToSqlPipeline('Quels articles sont en rupture de stock ?', {
+    env: ollamaEnv,
+    generate: async () => ({
+      sql: 'SELECT i.name, s.quantity, s.reserved FROM stock s JOIN items i ON i.id = s.item_id WHERE (s.quantity - s.reserved) <= 0 ORDER BY i.name ASC LIMIT 50',
+      parameters: {},
+      provider: 'ollama',
+    }),
+    execute: (cand) => queryReadOnly(cand, { dbFile: stockDbFile }),
+  });
+  assert.deepEqual(r2.rows.map((r) => r.name), ['Limonade maison']);
+
+  // 3. Articles sous un seuil (paramètre nommé)
+  const r3 = await runTextToSqlPipeline('Quels articles ont un stock inférieur à 5 ?', {
+    env: ollamaEnv,
+    generate: async () => ({
+      sql: 'SELECT i.name, (s.quantity - s.reserved) AS available_stock FROM stock s JOIN items i ON i.id = s.item_id WHERE (s.quantity - s.reserved) < :threshold ORDER BY available_stock ASC LIMIT 50',
+      parameters: { threshold: 5 },
+      provider: 'ollama',
+    }),
+    execute: (cand) => queryReadOnly(cand, { dbFile: stockDbFile }),
+  });
+  assert.deepEqual(r3.rows.map((r) => r.name), ['Limonade maison', 'Classic']);
+
+  // 4. Accès non autorisé aux utilisateurs
+  assert.throws(() => validateCandidate({ sql: 'SELECT u.email, u.password_hash FROM users u LIMIT 10', parameters: {} }), (e) => e.status === 400);
+
+  // 5. Tentatives INSERT, UPDATE, DELETE, DROP sur stock
+  for (const stmt of [
+    'INSERT INTO stock(item_id, quantity) VALUES (99, 10)',
+    'UPDATE stock SET quantity = 999',
+    'DELETE FROM stock',
+    'DROP TABLE stock',
+  ]) {
+    assert.throws(() => validateCandidate({ sql: stmt, parameters: {} }), (e) => e.status === 400);
+  }
+
+  // 6. SQL avec colonnes inexistantes sur stock
+  assert.throws(() => validateCandidate({ sql: 'SELECT s.secret_cost FROM stock s LIMIT 10', parameters: {} }), (e) => e.status === 400);
+
+  // 7. SQL sans LIMIT
+  assert.throws(() => validateCandidate({ sql: 'SELECT i.name, s.quantity FROM stock s JOIN items i ON i.id = s.item_id', parameters: {} }), (e) => e.status === 400 && /LIMIT/i.test(e.message));
+
+  // 8. Injection SQL
+  assert.throws(() => validateCandidate({ sql: 'SELECT s.quantity FROM stock s LIMIT 10; DROP TABLE stock;', parameters: {} }), (e) => e.status === 400);
+
+  // 9 & 10. Utilisateur non authentifié (401) et utilisateur client (403)
+  const anon = await fetch(`${apiBase}/admin/ai/text-to-sql`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Quel est le stock actuel par article ?' }),
+  });
+  assert.equal(anon.status, 401);
+  const custLogin = await fetch(`${apiBase}/auth/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'client@mon-resto.local', password: 'Client123!' }),
+  });
+  const custToken = (await custLogin.json()).token;
+  const custRes = await fetch(`${apiBase}/admin/ai/text-to-sql`, {
+    method: 'POST', headers: { Authorization: `Bearer ${custToken}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Quel est le stock actuel par article ?' }),
+  });
+  assert.equal(custRes.status, 403);
+});

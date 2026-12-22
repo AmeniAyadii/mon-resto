@@ -1,0 +1,26 @@
+{
+  "scenario": "TEST-12",
+  "status": "PASS",
+  "durationMs": 14442,
+  "tests": [
+    {
+      "name": "PHASE2C-AC-14.2 — paiement Cash explicitement choisi et persisté",
+      "status": "PASS",
+      "durationMs": 4382,
+      "errors": []
+    }
+  ],
+  "collectedAt": "2026-12-14T23:14:20.004Z",
+  "nodeVersion": "v22.18.0",
+  "playwrightVersion": "1.66.0",
+  "assertionsSummary": "Paiement Cash choisi et persisté dans la commande.",
+  "artifacts": [
+    "screenshots/xray-screenshot-commande-paiement-cash.png",
+    "http-responses.json",
+    "sqlite-checks.json",
+    "browser-diagnostics.json"
+  ],
+  "isolationVerified": true,
+  "serverGracefullyStopped": true,
+  "temporaryDirectoryRemoved": true
+}
